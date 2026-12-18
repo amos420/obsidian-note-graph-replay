@@ -6,7 +6,7 @@ Note Graph Replay is an **Obsidian plugin** for exploring search results on a ti
 
 Remember a project name but can’t find the note that explains a decision? Search for the project, replay just the matching notes, then follow a backlink to the meeting where the decision was made.
 
-[**Download plugin**][plugin] · [Install](#installation) · [Watch the 35-second demo][demo] · [Try the sample vault](#sample-vault)
+[**Add to Obsidian**][directory] · [Installation](#installation) · [Watch the 35-second demo][demo] · [Try the sample vault](#sample-vault)
 
 ![Obsidian graph timeline showing clusters of linked paper notes growing from 2012 to 2025](docs/timeline.webp)
 
@@ -22,9 +22,11 @@ Remember a project name but can’t find the note that explains a decision? Sear
 
 ## Installation
 
-1. [Download the plugin ZIP][plugin] and extract it into `.obsidian/plugins/` inside your vault. You should see `.obsidian/plugins/note-graph-replay/main.js`. If you use a custom configuration folder, substitute its name for `.obsidian`.
-2. Restart Obsidian. Under **Settings → Community plugins**, enable **Note Graph Replay**.
-3. Open the command palette and run **Note Graph Replay: Open dashboard**. Wait for Obsidian to finish indexing, then search for a phrase from one of your notes.
+1. Open [Note Graph Replay in the community directory][directory] and select **Add to Obsidian**. You can also search for **Note Graph Replay** under **Settings → Community plugins → Browse** in Obsidian Desktop.
+2. Select **Install**, then **Enable**.
+3. Open the command palette and run **Note Graph Replay: Open dashboard**. Once Obsidian finishes indexing, search for a phrase from one of your notes.
+
+**Manual installation.** If the listing hasn’t appeared in your app yet, [download the plugin ZIP][plugin] and extract it into your vault’s `.obsidian/plugins/` folder. Check that `.obsidian/plugins/note-graph-replay/main.js` exists. If you use a custom configuration folder, substitute its name for `.obsidian`. Restart Obsidian and enable **Note Graph Replay** under **Settings → Community plugins**.
 
 The plugin reads the Markdown files and links already in your vault. Local search and playback work without an API key, a separate database or other plugins. You can search notes even if you haven't linked them yet.
 
@@ -115,6 +117,7 @@ To update, disable the plugin and back up its folder. Replace only `main.js`, `m
 
 If you report a problem, include your Obsidian and plugin versions and steps to reproduce it. Please use the sample vault or fictional notes to keep private data out of public issues.
 
+[directory]: https://community.obsidian.md/plugins/note-graph-replay
 [plugin]: https://github.com/amos420/obsidian-note-graph-replay/releases/download/0.1.1/note-graph-replay-0.1.1.zip
 [demo]: https://github.com/amos420/obsidian-note-graph-replay/releases/download/0.1.1/demo.mp4
 [guide]: https://github.com/amos420/obsidian-note-graph-replay/releases/download/0.1.1/guide.mp4

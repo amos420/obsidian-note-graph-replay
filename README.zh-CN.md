@@ -4,7 +4,7 @@
 
 **Note Graph Replay** 是一款 **Obsidian 插件**，能在动态知识图谱上直接标出全文搜索结果。搜一个项目名，按时间回放相关笔记，再沿着反向链接找到当初做决定的那份会议记录。
 
-[**下载插件**][plugin] · [安装说明](#安装) · [看 35 秒演示][demo] · [试用示例库](#示例库)
+[**从 Obsidian 社区安装**][directory] · [安装说明](#安装) · [看 35 秒演示][demo] · [试用示例库](#示例库)
 
 ![Obsidian 动态关系图按发表年回放 2012 至 2025 年的论文，逐渐形成八个簇](docs/timeline.webp)
 
@@ -20,9 +20,11 @@
 
 ## 安装
 
-1. [下载插件压缩包][plugin]，解压到库内的 `.obsidian/plugins/`。确认能找到 `.obsidian/plugins/note-graph-replay/main.js`。自定义过配置目录的用户请替换路径中的 `.obsidian`。
-2. 重启 Obsidian，在「设置 → 第三方插件」中启用 **Note Graph Replay**。
+1. 打开 [Note Graph Replay 社区插件页][directory]，点击 **Add to Obsidian**。也可以在 Obsidian 桌面版的「设置 → 第三方插件 → 浏览」中搜索 **Note Graph Replay**。
+2. 点击「安装」，再点击「启用」。
 3. 打开命令面板，运行 `Note Graph Replay: Open dashboard`。等 Obsidian 建完索引，搜一句自己写过的话。
+
+**手动安装**。如果客户端暂时搜不到，可以[下载插件压缩包][plugin]，解压到库内的 `.obsidian/plugins/`，确认能找到 `.obsidian/plugins/note-graph-replay/main.js`。如果自定义过配置目录，请将路径中的 `.obsidian` 换成该目录名。重启 Obsidian，在「设置 → 第三方插件」中启用 **Note Graph Replay**。
 
 插件直接读取库里的 Markdown 和已有链接。日常搜索和回放无需 API 密钥、独立数据库或其他插件。还没建立双链的笔记也能搜到。
 
@@ -121,6 +123,7 @@
 
 反馈问题时，请附上 Obsidian 和插件版本以及复现步骤。公开提交前请用示例库或虚构笔记复现，避免上传私人内容。
 
+[directory]: https://community.obsidian.md/plugins/note-graph-replay
 [plugin]: https://github.com/amos420/obsidian-note-graph-replay/releases/download/0.1.1/note-graph-replay-0.1.1.zip
 [demo]: https://github.com/amos420/obsidian-note-graph-replay/releases/download/0.1.1/demo.mp4
 [guide]: https://github.com/amos420/obsidian-note-graph-replay/releases/download/0.1.1/guide.mp4
