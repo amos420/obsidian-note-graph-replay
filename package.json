@@ -1,0 +1,26 @@
+{
+  "name": "note-graph-replay",
+  "version": "0.1.1",
+  "private": true,
+  "description": "Local-first timeline, knowledge clusters and full-text search for Obsidian desktop.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "build": "node scripts/build.cjs",
+    "test": "node --test",
+    "check": "npm run build && npm test && node scripts/check.cjs",
+    "format": "prettier --write src examples test scripts styles.css",
+    "format:check": "prettier --check src examples test scripts styles.css",
+    "package": "npm run check && python scripts/package.py",
+    "papers": "node examples/papers.cjs"
+  },
+  "dependencies": {
+    "parse5": "7.3.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "prettier": "3.6.2"
+  }
+}

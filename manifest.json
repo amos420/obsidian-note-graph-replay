@@ -1,0 +1,10 @@
+{
+  "id": "note-graph-replay",
+  "name": "Note Graph Replay",
+  "version": "0.1.1",
+  "minAppVersion": "1.8.0",
+  "description": "Search your notes on a graph, replay a topic over time, and follow links back to the source.",
+  "author": "amos420",
+  "authorUrl": "https://github.com/amos420",
+  "isDesktopOnly": true
+}

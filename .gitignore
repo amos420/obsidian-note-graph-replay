@@ -1,0 +1,23 @@
+node_modules/
+dist/
+coverage/
+.obsidian/
+.env*
+*.log
+*.bak
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.db*
+*.sqlite*
+*.zip
+*.mp4
+*.map
+*.wav
+history*.json
+data.json
+communities.json
+/main.js
+demo-vault/
+/AI Archive/
