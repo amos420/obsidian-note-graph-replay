@@ -1,16 +1,19 @@
 # Note Graph Replay for Obsidian
 
-**English** · [Chinese](README.zh-CN.md) | Obsidian Desktop 1.8.0+
+**English** · [简体中文](README.zh-CN.md) | Plugin for Obsidian Desktop 1.8.0+ · Offline search and replay
 
-Note Graph Replay is an **Obsidian plugin** for exploring search results on a timeline and a knowledge graph.
+**Replay full-text search results on a graph.** Search your Markdown notes for a project name. Watch just the matches appear in date order, then follow a backlink to the meeting notes that explain a decision.
 
-Remember a project name but can’t find the note that explains a decision? Search for the project, replay just the matching notes, then follow a backlink to the meeting where the decision was made.
+[**Add to Obsidian**][directory] · [Manual install (ZIP)](#manual-installation) · [35-second demo (MP4)][demo] · [Try the sample vault](#sample-vault)
 
-[**Add to Obsidian**][directory] · [Installation](#installation) · [Watch the 35-second demo][demo] · [Try the sample vault](#sample-vault)
+## Installation
 
-![Obsidian graph timeline showing clusters of linked paper notes growing from 2012 to 2025](docs/timeline.webp)
+1. In **Settings → Community plugins → Browse**, find **Note Graph Replay**. Select **Install**, then **Enable**.
+2. Run `Note Graph Replay: Search notes on the graph` from the command palette. Once Obsidian finishes indexing, enter a phrase and select **Replay results**.
 
-*The [sample vault][vault] in Obsidian Desktop. Each dot is a Markdown note. Each line is a link between two notes.*
+![Obsidian highlights 72 title or alias matches for Transformer, with the selected note’s links and source text alongside](docs/preview.png)
+
+*In the [sample vault](#sample-vault), `Transformer` matches 417 notes. Search titles and aliases only and the graph highlights these 72.*
 
 ## What you can do
 
@@ -18,15 +21,13 @@ Remember a project name but can’t find the note that explains a decision? Sear
 
 **See how a topic developed.** Select **Replay results** to play just the search results. Pause on a date to see which notes appeared together. Clusters use folders and links, so you can spot connections across projects without reorganizing your vault.
 
-**Trace a claim back to its source.** Click a node to see which notes link to it and which ones it links to. Select a passage in **Source** and click **Save** to save it with a source link and line number. You can also export the selected note and its neighbors to Obsidian Canvas.
+**Trace a claim back to its source.** Click a node to see which notes link to it and which ones it links to. Select a passage in **Source** and click **Save** to save it with a source link and line number. You can export the selected note to Obsidian Canvas with up to three incoming and three outgoing links.
 
-## Installation
+## Manual installation
 
-1. Open [Note Graph Replay in the community directory][directory] and select **Add to Obsidian**. You can also search for **Note Graph Replay** under **Settings → Community plugins → Browse** in Obsidian Desktop.
-2. Select **Install**, then **Enable**.
-3. Open the command palette and run **Note Graph Replay: Open dashboard**. Once Obsidian finishes indexing, search for a phrase from one of your notes.
-
-**Manual installation.** If the listing hasn’t appeared in your app yet, [download the plugin ZIP][plugin] and extract it into your vault’s `.obsidian/plugins/` folder. Check that `.obsidian/plugins/note-graph-replay/main.js` exists. If you use a custom configuration folder, substitute its name for `.obsidian`. Restart Obsidian and enable **Note Graph Replay** under **Settings → Community plugins**.
+1. [Download the plugin ZIP][plugin] and extract it into your vault’s `.obsidian/plugins/` folder. If you use a custom configuration folder, substitute its name for `.obsidian`.
+2. Check that `.obsidian/plugins/note-graph-replay/main.js` exists. Restart Obsidian and enable **Note Graph Replay** under **Settings → Community plugins**.
+3. Run `Note Graph Replay: Open dashboard` from the command palette.
 
 The plugin reads the Markdown files and links already in your vault. Local search and playback work without an API key, a separate database or other plugins. You can search notes even if you haven't linked them yet.
 
@@ -45,38 +46,21 @@ See [Data handling](SECURITY.md) and [Optional integrations](docs/integrations.m
 [Download AI Archive][vault] and open the extracted `AI Archive` folder as a separate Obsidian vault. [Install the plugin](#installation) in that vault. The example uses **1,517 public AI paper records** and **14,631 citation links** across eight research areas.
 
 > [!TIP]
-> To replay the animation above, choose **Publication year**, keep **Clusters** on, click **Expand**, then **Restart**. Collapse the graph to try the searches below.
+> Choose **Publication year** before searching. This sample has years only. All papers from the same year appear together.
 
-<table>
-  <tr>
-    <th align="left" width="45%">Try this search</th>
-    <th align="left" width="55%">What to look for · click to enlarge</th>
-  </tr>
-  <tr>
-    <td valign="top">
-      <strong>Which papers have Transformer in the title or an alias?</strong>
-      <pre>Transformer</pre>
-      <p><strong>417</strong> matches in <strong>All fields</strong>, including mentions in reference lists.</p>
-      <p>Switch to <strong>Title or alias</strong> for <strong>72</strong> matches. Choose <strong>Replay results</strong> to replay just those papers.</p>
-    </td>
-    <td valign="top">
-      <a href="docs/preview.png"><img src="docs/preview.png" alt="The 72 matching titles highlighted on the Obsidian graph"></a>
-      <br><sub>Title matches across research areas</sub>
-    </td>
-  </tr>
-  <tr>
-    <td valign="top">
-      <strong>Who cited the original Transformer paper?</strong>
-      <pre>"Attention Is All You Need"</pre>
-      <p>Switch back to <strong>Full graph</strong> and <strong>All fields</strong>. Keep the quotes. Select the paper at the top of the <strong>185</strong> results.</p>
-      <p>In <strong>Direct links</strong>, <strong>184</strong> papers cite it. It cites <strong>4</strong> papers in this vault.</p>
-    </td>
-    <td valign="top">
-      <a href="docs/citation.png"><img src="docs/citation.png" alt="Incoming and outgoing citation links for Attention Is All You Need, with source text below"></a>
-      <br><sub>Incoming links on the left, outgoing links on the right</sub>
-    </td>
-  </tr>
-</table>
+**Reproduce the screenshot above.** Search for `Transformer` in **All fields**. The **417** matches include mentions in reference lists. Switch to **Title or alias** and select **Replay results** to play just the **72** matches.
+
+**Who cited the original Transformer paper?** Return to **Full graph** and **All fields**. Search for `"Attention Is All You Need"` with the quotes. Select the original paper at the top of the **185** results. In **Direct links**, open **Backlinks** to see the **184** papers that cite it, or **Outgoing** to see the **4** papers it cites in this sample.
+
+![The selected Transformer paper, its backlinks and outgoing links, and the matching passage in Source](docs/citation.png)
+
+**Try a smaller replay.** Search for `"Attention Is All You Need" arxiv` in **All fields** and select **Replay results**. This gives you **28** notes with **55** links between them. **Direct links** still counts the entire vault.
+
+**Replay the full archive.** Clear the search, select **Publication year**, keep **Clusters** on, click **Expand**, then **Restart**.
+
+![Obsidian timeline showing 1,517 paper notes by publication year from 2012 to 2025](docs/timeline.webp)
+
+*Each dot is a paper. A line shows a current citation once both papers are visible. The animation cannot tell when the link was added.*
 
 Counts apply only to this sample, which favors highly cited papers. [Watch the 53-second walkthrough][guide] · [Full graph](docs/papers.png) · [Data and selection notes](docs/ai-archive.md)
 
@@ -85,9 +69,11 @@ Counts apply only to this sample, which favors highly cited papers. [Watch the 5
 <details>
 <summary><strong>How are dates and links determined?</strong></summary>
 
-**Note history** uses available history, note properties such as `created`, and dates in filenames. Select a note and click **Date source** to check the source. Notes without a date are grouped under **Undated**. Use **Last modified** to replay by last modification instead.
+**Note history** uses available history, note properties such as `created`, `created_at` or `date`, and dates in filenames. Select a note and click **Date source** to check the source. Notes without a date are grouped under **Undated**. Use **Last modified** to replay by last modification instead.
 
-For papers, add `type: paper` and a year such as `publication_year: 2020` to the note properties. Choose **Publication year** to group papers by year. A search that also finds ordinary notes or papers without a year falls back to the vault's default timeline.
+**Note history** steps through days with notes. Timestamps can order notes within a day. To explore one month, try `after:2024-05-01 before:2024-06-01` and **Replay results**. There is no monthly grouping.
+
+For papers, add `type: paper` and a year such as `publication_year: 2020` to the note properties. **Publication year** groups papers by year even when a full publication date is available. A search that also finds ordinary notes or papers without a year falls back to the vault's default timeline.
 
 A link appears once both notes are visible. Playback uses current links and cannot tell when a link was added.
 

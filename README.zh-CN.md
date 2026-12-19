@@ -1,14 +1,19 @@
 # Note Graph Replay for Obsidian · 笔记图谱回放
 
-[English](README.md) · **简体中文**　|　Obsidian 桌面版 1.8.0 及以上 · 插件界面为英文
+[English](README.md) · **简体中文** | Obsidian 桌面版 1.8.0 及以上 · 英文界面 · 搜索和回放可离线使用
 
-**Note Graph Replay** 是一款 **Obsidian 插件**，能在动态知识图谱上直接标出全文搜索结果。搜一个项目名，按时间回放相关笔记，再沿着反向链接找到当初做决定的那份会议记录。
+**在图谱上按时间回放全文搜索结果。** 用项目名搜索 Markdown 笔记，只回放命中的笔记，再沿反向链接找到当初做决定的那份会议纪要。
 
-[**从 Obsidian 社区安装**][directory] · [安装说明](#安装) · [看 35 秒演示][demo] · [试用示例库](#示例库)
+[**从 Obsidian 社区安装**][directory] · [手动安装（ZIP）](#手动安装) · [35 秒演示（MP4）][demo] · [试用示例库](#示例库)
 
-![Obsidian 动态关系图按发表年回放 2012 至 2025 年的论文，逐渐形成八个簇](docs/timeline.webp)
+## 安装
 
-*上图来自 Obsidian 桌面版中的[示例库][vault]。每个点代表一篇 Markdown 笔记，连线表示笔记间的链接。*
+1. 在「设置 → 第三方插件 → 浏览」中搜索 **Note Graph Replay**，点击「安装」，再点击「启用」。
+2. 打开命令面板，运行 `Note Graph Replay: Search notes on the graph`。等 Obsidian 建好索引，输入关键词，点击 **Replay results** 回放搜索结果。
+
+![搜索 Transformer 后，Obsidian 图谱高亮显示标题或别名匹配的 72 篇论文，旁边可查看选中笔记的链接和原文](docs/preview.png)
+
+*在[示例库](#示例库)中搜索 `Transformer`，会找到 417 篇笔记。只搜标题或别名，就剩下图中高亮的 72 篇。*
 
 ## 能用它做什么
 
@@ -16,15 +21,13 @@
 
 **回看一个想法怎样变成方案。** 搜项目名，选择回放搜索结果，就能单独查看相关笔记。拖动时间轴，看看某一阶段写了什么。仪表盘根据文件夹和笔记之间的链接分簇，跨目录的联系也能在图上看到。
 
-**写作时核对出处。** 点一个节点，查看哪些笔记链接到它、它又指向哪里。在原文中选中一段文字，保存摘录时会一并记录来源和行号。也可以把当前笔记和相邻笔记导出成 Obsidian Canvas 画布。
+**写作时核对出处。** 点一个节点，查看哪些笔记链接到它、它又指向哪里。在原文中选中一段文字，保存摘录时会一并记录来源和行号。导出到 Obsidian Canvas 时，画布会包含当前笔记及最多 3 条入链和 3 条出链。
 
-## 安装
+## 手动安装
 
-1. 打开 [Note Graph Replay 社区插件页][directory]，点击 **Add to Obsidian**。也可以在 Obsidian 桌面版的「设置 → 第三方插件 → 浏览」中搜索 **Note Graph Replay**。
-2. 点击「安装」，再点击「启用」。
-3. 打开命令面板，运行 `Note Graph Replay: Open dashboard`。等 Obsidian 建完索引，搜一句自己写过的话。
-
-**手动安装**。如果客户端暂时搜不到，可以[下载插件压缩包][plugin]，解压到库内的 `.obsidian/plugins/`，确认能找到 `.obsidian/plugins/note-graph-replay/main.js`。如果自定义过配置目录，请将路径中的 `.obsidian` 换成该目录名。重启 Obsidian，在「设置 → 第三方插件」中启用 **Note Graph Replay**。
+1. [下载插件压缩包][plugin]，解压到库内的 `.obsidian/plugins/`。如果自定义过配置目录，请将路径中的 `.obsidian` 换成该目录名。
+2. 确认能找到 `.obsidian/plugins/note-graph-replay/main.js`。重启 Obsidian，在「设置 → 第三方插件」中启用 **Note Graph Replay**。
+3. 打开命令面板，运行 `Note Graph Replay: Open dashboard`。
 
 插件直接读取库里的 Markdown 和已有链接。日常搜索和回放无需 API 密钥、独立数据库或其他插件。还没建立双链的笔记也能搜到。
 
@@ -43,46 +46,21 @@
 下载并解压 [AI Archive][vault]，在 Obsidian 中将 `AI Archive` 文件夹作为独立的库打开，再在这个库里[安装插件](#安装)。库里有 **1,517 篇公开 AI 论文的题录**和 **14,631 条样本内引用**，覆盖八个研究方向。
 
 > [!TIP]
-> 想重现页首的动图，请按下表中的英文按钮操作。收起大图后，可以试试下面两次搜索。
+> 搜索前先选择 **Publication year**。这个示例库只记录了发表年份，同一年发表的论文会一起出现。
 
-| 操作 | 界面文字 |
-| --- | --- |
-| 按发表年回放，开启分簇 | Publication year → Clusters |
-| 展开图谱，从头播放 | Expand → Restart |
-| 切换搜索范围 | All fields / Title or alias |
-| 回放搜索结果，返回全库 | Replay results / Full graph |
-| 查看直接链接，定位原文并保存摘录 | Direct links / Source / Save |
+**重现页首的搜索。** 在 **All fields**（所有字段）中搜索 `Transformer`，会找到 **417 篇**，其中有些只在参考文献中提到这个词。切换到 **Title or alias**（标题或别名），点击 **Replay results**，只回放命中的 **72 篇**。
 
-<table>
-  <tr>
-    <th align="left" width="45%">输入和操作</th>
-    <th align="left" width="55%">实际结果 · 点击放大</th>
-  </tr>
-  <tr>
-    <td valign="top">
-      <strong>哪些论文的标题或别名里有 Transformer？</strong>
-      <pre>Transformer</pre>
-      <p>搜索所有字段会找到 <strong>417 篇</strong>，其中有些只在参考文献中提到这个词。</p>
-      <p>只搜标题或别名，剩下 <strong>72 篇</strong>。回放这组结果，观察哪些论文先后建立了联系。</p>
-    </td>
-    <td valign="top">
-      <a href="docs/preview.png"><img src="docs/preview.png" alt="切换到标题或别名后，关系图高亮显示命中的 72 篇论文"></a>
-      <br><sub>看这 72 篇论文分布在哪些研究方向</sub>
-    </td>
-  </tr>
-  <tr>
-    <td valign="top">
-      <strong>谁引用了 Transformer 原论文？</strong>
-      <pre>"Attention Is All You Need"</pre>
-      <p>返回全库图谱，搜索所有字段。保留英文双引号，打开 <strong>185 条</strong>结果中的第一条。</p>
-      <p>从图中的直接链接可以看到，库中有 <strong>184 篇</strong>论文引用了它，它引用了库中的 <strong>4 篇</strong>论文。</p>
-    </td>
-    <td valign="top">
-      <a href="docs/citation.png"><img src="docs/citation.png" alt="Attention Is All You Need 的引用关系，下方是原文定位"></a>
-      <br><sub>左侧是入链，右侧是出链</sub>
-    </td>
-  </tr>
-</table>
+**谁引用了 Transformer 原论文？** 选择 **Full graph** 返回全库图谱，切回 **All fields**，搜索 `"Attention Is All You Need"`，保留英文双引号。点击 **185 条**结果中排在首位的原论文。在 **Direct links** 中，点击左侧的 **Backlinks** 可查看引用它的 **184 篇**论文，点击右侧的 **Outgoing** 可查看它引用的 **4 篇**样本论文。
+
+![选中 Transformer 原论文后，图中显示入链、出链，下方的 Source 面板定位到原文](docs/citation.png)
+
+**只看一小组论文。** 在 **All fields** 中搜索 `"Attention Is All You Need" arxiv`，点击 **Replay results**。这组结果有 **28 篇**论文，彼此之间有 **55 条**引用。**Direct links** 的计数仍以全库为准。
+
+**回放整个示例库。** 清空搜索，选择 **Publication year**，保持 **Clusters**（分簇）开启，点击 **Expand** 展开图谱，再点击 **Restart** 从头回放。
+
+![Obsidian 时间轴按发表年回放 2012 至 2025 年的 1,517 篇论文笔记](docs/timeline.webp)
+
+*每个点代表一篇论文。连线表示样本中现有的引用，两端都出现后才显示，无法据此判断链接的添加时间。*
 
 数字仅适用于这批样本，选取时偏向高被引论文。[看 53 秒操作演示][guide] · [查看图谱全景](docs/papers.png) · [取样方法和引用来源](docs/ai-archive.md)
 
@@ -91,7 +69,9 @@
 <details>
 <summary><strong>时间轴上的日期和连线从哪里来？</strong></summary>
 
-笔记时间轴优先读取兼容的历史档案，再看 `created` 等笔记属性和文件名中的日期。选中笔记就能核对日期依据。缺日期的笔记会单独标出。想看近期改过哪些笔记，可以按修改时间回放。
+**Note history** 优先读取兼容的历史档案，再看 `created`、`created_at`、`date` 等笔记属性和文件名中的日期。选中笔记，点击 **Date source** 就能核对日期依据。缺日期的笔记归入 **Undated**。想看近期改过哪些笔记，可以选择 **Last modified** 按最后修改时间回放。
+
+笔记时间轴按有记录的日期逐日推进。同一天的笔记如果有时分秒，还能按时间先后出现。想只看某个月，可以搜索 `after:2024-05-01 before:2024-06-01`，再点击 **Replay results**。插件没有按月分组的选项。**Publication year** 即使读到完整发表日期，也只按年份分组。
 
 如果想按发表年看论文，先在笔记属性里填 `type: paper` 和 `publication_year: 2020`，年份换成实际发表年。按发表年回放时，如果搜索结果中有普通笔记或缺少年份的文献，仪表盘会切回库的默认时间轴。
 
