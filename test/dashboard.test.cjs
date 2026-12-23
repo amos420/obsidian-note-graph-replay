@@ -4,6 +4,7 @@ const test = require('node:test'),
   assert = require('node:assert/strict');
 const { stamp, fileStem, makeCanvas, snapshot, layout, promptFor } = require('../src/core');
 const { clipping } = require('../src/clip');
+let mockLanguage = 'en';
 const files = ['A', 'B', 'C', 'D'].map((basename) => ({
   basename,
   path: 'notes/' + basename + '.md',
@@ -96,14 +97,15 @@ test('Clipping metadata, external images, source validation and China time', () 
   assert(!md.includes('<img'));
 });
 
-test('File creation with a simulated vault does not overwrite or create folders', async () => {
+function loadDashboardPlugin() {
   const Module = require('node:module');
   const previous = Module._load;
-  let Plugin, View;
+  let Plugin;
   try {
     Module._load = function (request, ...args) {
       if (request === 'obsidian')
         return {
+          getLanguage: () => mockLanguage,
           Plugin: class {
             addSettingTab() {}
           },
@@ -119,6 +121,11 @@ test('File creation with a simulated vault does not overwrite or create folders'
   } finally {
     Module._load = previous;
   }
+  return Plugin;
+}
+test('File creation with a simulated vault does not overwrite or create folders', async () => {
+  const Plugin = loadDashboardPlugin();
+  let View;
   const plugin = new Plugin();
   plugin.addRibbonIcon =
     plugin.addCommand =
@@ -163,8 +170,59 @@ test('File creation with a simulated vault does not overwrite or create folders'
   await assert.rejects(View.save('missing', 'note', '.md', 'raw'));
   assert.equal(writes.length, 3);
 });
+test('Localized search and ribbon reuse the existing dashboard and command IDs', async () => {
+  const Plugin = loadDashboardPlugin();
+  for (const lang of ['en', 'zh', 'zh-CN', 'zh-TW', 'fr']) {
+    mockLanguage = lang;
+    const p = new Plugin(),
+      commands = {};
+    let ribbon,
+      count = 0,
+      view;
+    p.registerView = (id, create) => {
+      assert.equal(id, 'note-graph-replay-view');
+      view = create();
+    };
+    p.addRibbonIcon = (icon, title, callback) => {
+      ribbon = { icon, title, callback };
+    };
+    p.addCommand = (c) => {
+      commands[c.id] = c;
+    };
+    p.register = p.registerObsidianProtocolHandler = () => {};
+    p.loadData = async () => ({ research: { pins: [{ q: 'example' }] } });
+    p.app = { workspace: { onLayoutReady() {} } };
+    p.showDesk = async () => ({ view });
+    await p.onload();
+    view.deskSearch = {
+      focus() {
+        count++;
+      },
+    };
+    assert.equal(view.getDisplayText(), require('../manifest.json').name);
+    assert.deepEqual(Object.keys(commands), [
+      'search-vault',
+      'open',
+      'from-note',
+      'toggle-startup',
+    ]);
+    assert.equal(ribbon.icon, view.getIcon());
+    const chinese = lang.startsWith('zh');
+    assert.equal(ribbon.title, chinese ? '图谱搜索与时间轴' : view.getDisplayText());
+    assert.equal(
+      commands['search-vault'].name,
+      chinese ? '图谱搜索并按时间轴回放' : 'Search notes on the graph'
+    );
+    assert.equal(commands.open.name, chinese ? '打开知识库仪表盘' : 'Open dashboard');
+    await ribbon.callback();
+    await commands['search-vault'].callback();
+    assert.equal(count, 2);
+    assert.deepEqual(p.research.pins, [{ q: 'example' }]);
+  }
+  mockLanguage = 'en';
+});
 test('Vault startup waits for layout, opens once, reuses restored tabs and honors the switch', async () => {
-  const Plugin = require('../src/app');
+  const Plugin = loadDashboardPlugin();
   let setting = { autoOpen: true },
     opened = 0,
     revealed = 0,
@@ -228,7 +286,7 @@ test('Vault startup waits for layout, opens once, reuses restored tabs and honor
 });
 
 test('The dashboard displays the in-memory index before config reads resolve', async () => {
-  const Plugin = require('../src/app'),
+  const Plugin = loadDashboardPlugin(),
     plugin = new Plugin();
   let view,
     finishRead,
@@ -284,7 +342,7 @@ test('The dashboard displays the in-memory index before config reads resolve', a
 });
 
 test('The launcher reopens a closed dashboard with startup off and ignores URI input', async () => {
-  const Plugin = require('../src/app'),
+  const Plugin = loadDashboardPlugin(),
     p = new Plugin();
   let uri, dispose;
   const shown = [];

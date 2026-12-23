@@ -1,6 +1,7 @@
 'use strict';
 const {
   Plugin,
+  getLanguage,
   ItemView,
   Modal,
   FuzzySuggestModal,
@@ -23,6 +24,7 @@ const mapGraph = require('./graph');
 const { readGroups, assign } = require('./blocks');
 const { extract, clipping } = require('./clip');
 const { options, Preferences } = require('./settings');
+const { name: NAME } = require('../manifest.json');
 const TYPE = 'note-graph-replay-view';
 const SKILLS = {
   Markdown: ['obsidian-markdown', 'file-text', 'Extract claims and sources'],
@@ -98,10 +100,10 @@ class Desk extends ItemView {
     return TYPE;
   }
   getIcon() {
-    return 'panels-top-left';
+    return 'orbit';
   }
   getDisplayText() {
-    return 'Note Graph Replay';
+    return NAME;
   }
   async onOpen() {
     this.alive = true;
@@ -241,8 +243,7 @@ class Desk extends ItemView {
     const brand = div(top, 'fo-brand');
     setIcon(span(brand, 'fo-logo'), 'orbit');
     const name = div(brand, '');
-    div(name, 'fo-name', 'Note Graph Replay');
-    div(name, 'fo-code', 'OBSIDIAN DASHBOARD');
+    div(name, 'fo-name', this.owner.zh ? '图谱搜索与时间轴' : NAME);
     const nums = div(top, 'fo-nums');
     const stat = (name, n, action, note) => {
       const s = btn(nums, '', action, 'fo-stat', null, note);
@@ -291,7 +292,7 @@ class Desk extends ItemView {
       'refresh-cw',
       'Refresh the local index and view'
     );
-    btn(tools, '', () => this.help(), 'fo-square', 'circle-help', 'How to use Note Graph Replay');
+    btn(tools, '', () => this.help(), 'fo-square', 'circle-help', 'How to use ' + NAME);
     const grid = div(this.wrap, 'fo-grid');
     const panel = (i, name, en) => {
       const box = el(grid, 'section', 'fo-panel fo-p' + i),
@@ -302,8 +303,8 @@ class Desk extends ItemView {
       const tools = div(h, 'fo-tools');
       return [box, tools];
     };
-    const [p1, t1] = panel(1, 'Timeline', '');
-    const [p2, t2] = panel(2, 'Direct links', '');
+    const [p1, t1] = panel(1, this.owner.zh ? '时间轴' : 'Timeline', '');
+    const [p2, t2] = panel(2, this.owner.zh ? '直接链接' : 'Direct links', '');
     btn(t2, 'Export canvas', () => this.exportCanvas(), '', 'download');
     this.wires = div(p2, 'fo-wire fo-dots');
     this.flow = div(p2, 'fo-foot fo-links');
@@ -415,7 +416,7 @@ class Desk extends ItemView {
     });
     btn(
       f,
-      'Backlinks ' + fmt(n.incoming.length),
+      (this.owner.zh ? '反向链接 ' : 'Backlinks ') + fmt(n.incoming.length),
       () => this.find(n.incoming, 'Links to this note'),
       '',
       'log-in'
@@ -423,7 +424,7 @@ class Desk extends ItemView {
     span(f, 'fo-hint', 'Up to three notes per side');
     btn(
       f,
-      'Outgoing ' + fmt(n.outgoing.length),
+      (this.owner.zh ? '出链 ' : 'Outgoing ') + fmt(n.outgoing.length),
       () => this.find(n.outgoing, 'Links from this note'),
       '',
       'log-out'
@@ -440,7 +441,7 @@ class Desk extends ItemView {
       div(
         p,
         'fo-note',
-        'Copy the task, then review it in a Codex conversation for this vault before sending. Note Graph Replay does not call a model.'
+        'Copy the task, then review it in a Codex conversation for this vault before sending. The dashboard does not call a model.'
       );
       const ta = el(p, 'textarea', 'fo-text');
       ta.value = message;
@@ -591,8 +592,11 @@ class Desk extends ItemView {
     this.logs.length = Math.min(this.logs.length, 36);
   }
   help() {
-    modal(this.app, 'Note Graph Replay guide', (p) => {
+    modal(this.app, NAME + ' guide', (p) => {
       const notes = [
+        this.owner.zh
+          ? '按 Ctrl+K 或 Cmd+K 搜索笔记。点击「回放结果」按时间查看命中的笔记，点击「完整图谱」返回。双击节点打开原文。'
+          : 'Search for a project or phrase, then choose Replay results to see matching notes by date. Double-click a node to open the original note.',
         'The graph includes all Markdown notes, even those with no links. Links count once per direction. Self-links, unresolved targets and attachments are excluded.',
         'Drag the timeline to pause or use arrow keys to step through dates. Expand for new entries. Select a note and open Date source for details. Overview shows all notes in scope.',
         'Note history checks the history file, properties and file names in that order. Recorded dates may reflect imports. Recorded only excludes estimates. Undated notes appear last. Dates use UTC+8. Notes with no time on the same day appear together.',
@@ -612,6 +616,9 @@ class Desk extends ItemView {
 }
 module.exports = class DashboardPlugin extends Plugin {
   async onload() {
+    // getLanguage was added in 1.8.7. Earlier versions expose the UI language on the document.
+    const lang = getLanguage?.() || globalThis.document?.documentElement?.lang || 'en';
+    this.zh = /^zh(?:$|[-_])/i.test(lang);
     this.options = options(await this.loadData());
     this.addSettingTab(new Preferences(this.app, this));
     this.research = this.options.research ||= {};
@@ -626,18 +633,23 @@ module.exports = class DashboardPlugin extends Plugin {
       v.owner = this;
       return v;
     });
+    const search = async () => {
+      const leaf = await this.openDesk();
+      leaf.view.deskSearch?.focus();
+    };
     this.addCommand({
       id: 'search-vault',
-      name: 'Search notes on the graph',
-      callback: async () => {
-        const leaf = await this.showDesk();
-        leaf.view.deskSearch?.focus();
-      },
+      name: this.zh ? '图谱搜索并按时间轴回放' : 'Search notes on the graph',
+      callback: search,
     });
-    this.addCommand({ id: 'open', name: 'Open dashboard', callback: () => this.openDesk() });
+    this.addCommand({
+      id: 'open',
+      name: this.zh ? '打开知识库仪表盘' : 'Open dashboard',
+      callback: () => this.openDesk(),
+    });
     this.addCommand({
       id: 'from-note',
-      name: 'Show current note on graph',
+      name: this.zh ? '在图谱中定位当前笔记' : 'Show current note on graph',
       checkCallback: (checking) => {
         const f = this.app.workspace.getActiveFile();
         if (f?.extension !== 'md') return false;
@@ -645,7 +657,7 @@ module.exports = class DashboardPlugin extends Plugin {
         return true;
       },
     });
-    this.addRibbonIcon('panels-top-left', 'Note Graph Replay', () => this.openDesk());
+    this.addRibbonIcon('orbit', this.zh ? '图谱搜索与时间轴' : NAME, search);
     this.stopped = false;
     this.register(() => {
       this.stopped = true;
@@ -659,7 +671,7 @@ module.exports = class DashboardPlugin extends Plugin {
     });
     this.addCommand({
       id: 'toggle-startup',
-      name: 'Toggle dashboard on startup',
+      name: this.zh ? '切换启动时自动打开仪表盘' : 'Toggle dashboard on startup',
       callback: async () => {
         const next = { ...this.options, autoOpen: !this.options.autoOpen };
         try {
@@ -667,7 +679,7 @@ module.exports = class DashboardPlugin extends Plugin {
           this.options = next;
           new Notice(
             next.autoOpen
-              ? 'Note Graph Replay will open with this vault.'
+              ? NAME + ' will open with this vault.'
               : 'Startup disabled. Close this tab before exiting to prevent Obsidian from restoring it.'
           );
         } catch (e) {
@@ -678,7 +690,7 @@ module.exports = class DashboardPlugin extends Plugin {
     this.app.workspace.onLayoutReady(() => {
       if (this.stopped || this.options.autoOpen !== true) return;
       return this.openDesk().catch(
-        (e) => new Notice('Could not start Note Graph Replay · ' + e.message)
+        (e) => new Notice('Could not start ' + NAME + ' · ' + e.message)
       );
     });
   }
@@ -711,5 +723,6 @@ module.exports = class DashboardPlugin extends Plugin {
       view.locate = true;
       await view.reloadData('Locate note');
     }
+    return leaf;
   }
 };

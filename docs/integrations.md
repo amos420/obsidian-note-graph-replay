@@ -1,6 +1,6 @@
 # Connect an existing index
 
-Start with **Note Graph Replay: Open dashboard**. By default, Note Graph Replay reads Markdown and resolved links from Obsidian. All integrations below are optional. Note Graph Replay does not generate embeddings or maintain a second search database.
+Start with **Graph Search and Timeline: Open dashboard**. By default, Graph Search and Timeline reads Markdown and resolved links from Obsidian. All integrations below are optional. Graph Search and Timeline does not generate embeddings or maintain a second search database.
 
 | Setting | Existing data | Fallback |
 | --- | --- | --- |
@@ -14,7 +14,7 @@ Use vault-relative paths like `Indexes/communities.json`. Settings reject hidden
 
 ## Dates
 
-Note Graph Replay looks for `created`, `created_at`, then `date` before trying filename prefixes such as `2023-04-15` and `20230415_Review`. A daily log can also carry an event date. Dates without a time zone use UTC+8. **Recorded only** leaves out estimates. **File creation** shows the operating system’s timestamp for the current copy, which may reflect a move or import.
+Graph Search and Timeline looks for `created`, `created_at`, then `date` before trying filename prefixes such as `2023-04-15` and `20230415_Review`. A daily log can also carry an event date. Dates without a time zone use UTC+8. **Recorded only** leaves out estimates. **File creation** shows the operating system’s timestamp for the current copy, which may reflect a move or import.
 
 For literature, use the paper's publication year separately from the date you wrote the note.
 
@@ -68,6 +68,6 @@ CREATE TABLE files(path TEXT PRIMARY KEY, size INTEGER, mtime_ns INTEGER);
 CREATE VIRTUAL TABLE fts USING fts5(path UNINDEXED, body, tokenize='trigram');
 ```
 
-Store one matching row in each table per file. Use forward slashes, byte lengths and nanosecond timestamps. Note Graph Replay opens the database read-only and reads the original Markdown if a file's size or time no longer matches. Short queries may scan the table. Clear the setting to return to direct Markdown search. Treat this database like the vault itself.
+Store one matching row in each table per file. Use forward slashes, byte lengths and nanosecond timestamps. Graph Search and Timeline opens the database read-only and reads the original Markdown if a file's size or time no longer matches. Short queries may scan the table. Clear the setting to return to direct Markdown search. Treat this database like the vault itself.
 
-[Back to Note Graph Replay](../README.md)
+[Back to Graph Search and Timeline](../README.md)

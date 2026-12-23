@@ -15,7 +15,7 @@ const {
 } = require('./search');
 const link = (path, title) =>
   '[[' + path.replace(/\.md$/i, '') + '|' + title.replace(/[|[\]\n]/g, ' ') + ']]';
-const modes = {
+const englishModes = {
   mix: 'All fields',
   exact: 'Exact',
   title: 'Title or alias',
@@ -41,6 +41,12 @@ function attach(view, { panel, grid, el, div, span, btn, setIcon, modal, tools, 
   const app = view.app,
     doc = grid.ownerDocument,
     plugin = view.owner;
+  const zh = plugin.zh;
+  const modes = zh
+    ? { mix: '所有字段', exact: '精确匹配', title: '标题或别名', body: '全文', vec: '语义搜索' }
+    : englishModes;
+  const replayLabel = zh ? '回放结果' : 'Replay results';
+  const fullLabel = zh ? '完整图谱' : 'Full graph';
   const delay = (fn, ms) => doc.defaultView.setTimeout(fn, ms);
   const store = plugin.research,
     ui = (view.queryState ||= {
@@ -176,10 +182,17 @@ function attach(view, { panel, grid, el, div, span, btn, setIcon, modal, tools, 
   input.type = 'text';
   input.autocomplete = 'off';
   input.maxLength = 360;
-  input.placeholder = 'Search notes or combine keywords…';
+  input.placeholder = zh
+    ? '搜索项目名或原文，再点「回放结果」'
+    : 'Search a topic, then choose Replay results…';
   input.value = ui.q;
-  input.setAttribute('aria-label', 'Search this vault');
-  const key = el(line, 'kbd', 'ks-key', 'Ctrl K');
+  input.setAttribute('aria-label', zh ? '搜索全库' : 'Search this vault');
+  const key = el(
+    line,
+    'kbd',
+    'ks-key',
+    /Mac/.test(doc.defaultView.navigator.platform) ? '⌘ K' : 'Ctrl K'
+  );
   key.setAttribute('aria-hidden', 'true');
   key.onclick = () => input.focus();
   const clear = btn(
@@ -193,7 +206,7 @@ function attach(view, { panel, grid, el, div, span, btn, setIcon, modal, tools, 
   const mode = dropdown(
     line,
     modes,
-    'Search mode',
+    zh ? '搜索模式' : 'Search mode',
     ui.mode,
     (s) => {
       ui.mode = s;
@@ -201,7 +214,7 @@ function attach(view, { panel, grid, el, div, span, btn, setIcon, modal, tools, 
     },
     'ks-mode'
   );
-  const domains = Object.assign(Object.create(null), { '': 'All folders' });
+  const domains = Object.assign(Object.create(null), { '': zh ? '所有文件夹' : 'All folders' });
   for (const k of [...view.data.domains.keys()].sort()) domains[k] = k;
   const domain = dropdown(
     line,
@@ -214,7 +227,7 @@ function attach(view, { panel, grid, el, div, span, btn, setIcon, modal, tools, 
     },
     'ks-domain'
   );
-  const kinds = { '': 'All types' };
+  const kinds = { '': zh ? '所有类型' : 'All types' };
   for (const k of [...new Set(rows.map((a) => a.type))].sort()) kinds[k] = k;
   const kind = dropdown(
     line,
@@ -245,7 +258,7 @@ function attach(view, { panel, grid, el, div, span, btn, setIcon, modal, tools, 
     'calendar-days',
     'Limit to dates shown on the graph. Click again for all dates.'
   );
-  btn(line, 'Search', () => run(true), 'fo-solid ks-go');
+  btn(line, zh ? '搜索' : 'Search', () => run(true), 'fo-solid ks-go');
   const wide = btn(
     line,
     '',
@@ -265,7 +278,7 @@ function attach(view, { panel, grid, el, div, span, btn, setIcon, modal, tools, 
     wide.setAttribute('aria-pressed', String(!!ui.wide));
     updateShelf();
   }
-  const [p3, t3] = panel(3, 'Results', '');
+  const [p3, t3] = panel(3, zh ? '搜索结果' : 'Results', '');
   const count = span(t3, 'ks-count');
   const sort = dropdown(
     t3,
@@ -280,7 +293,7 @@ function attach(view, { panel, grid, el, div, span, btn, setIcon, modal, tools, 
   );
   const topic = btn(
     t3,
-    'Replay results',
+    replayLabel,
     () => {
       ui.wide = false;
       sizeDesk();
@@ -294,7 +307,9 @@ function attach(view, { panel, grid, el, div, span, btn, setIcon, modal, tools, 
     },
     'ks-topic',
     'orbit',
-    'Play the matching notes. Click again to return to the full graph.'
+    zh
+      ? '按时间回放命中的笔记，再点一次返回完整图谱。'
+      : 'Play the matching notes. Click again to return to the full graph.'
   );
   const hits = div(p3, 'ks-scroll ks-hits');
   hits.onscroll = () => {
@@ -305,7 +320,7 @@ function attach(view, { panel, grid, el, div, span, btn, setIcon, modal, tools, 
   };
   const summary = div(p3, 'ks-summary');
   summary.setAttribute('aria-live', 'polite');
-  const [p4, t4] = panel(4, 'Source', '');
+  const [p4, t4] = panel(4, zh ? '原文' : 'Source', '');
   const context = span(t4.parentElement, 'ks-context fo-clip');
   t4.before(context);
   const indicator = span(t4, 'ks-indicator');
@@ -467,7 +482,7 @@ function attach(view, { panel, grid, el, div, span, btn, setIcon, modal, tools, 
   function updateTopic(value) {
     ui.topic = value;
     topic.classList.toggle('is-on', value);
-    topic.lastElementChild.textContent = value ? 'Full graph' : 'Replay results';
+    topic.lastElementChild.textContent = value ? fullLabel : replayLabel;
   }
   function reset() {
     ui.q = input.value = '';
@@ -517,14 +532,20 @@ function attach(view, { panel, grid, el, div, span, btn, setIcon, modal, tools, 
     sources.clear();
     for (const r of active) sources.set(r.n, r);
     if (!merging) limit = 24;
-    count.textContent = fmt(active.length) + ' notes';
+    count.textContent = fmt(active.length) + (zh ? ' 篇' : ' notes');
     summary.title = summary.textContent = msg;
     renderItems();
     if (merging) hits.scrollTop = offset;
     topic.disabled = !filtered || !active.length;
     if (!active.length) {
-      div(hits, 'ks-blank', 'No results. Try fewer words or clear a filter.');
-      btn(hits, 'Reset filters', reset, 'ks-reset', 'rotate-ccw');
+      div(
+        hits,
+        'ks-blank',
+        zh
+          ? '未找到笔记。请减少关键词或重置筛选。'
+          : 'No results. Try fewer words or clear a filter.'
+      );
+      btn(hits, zh ? '重置筛选' : 'Reset filters', reset, 'ks-reset', 'rotate-ccw');
     }
     if (filtered) {
       updateTopic(ui.topic && active.length > 0);
@@ -563,7 +584,7 @@ function attach(view, { panel, grid, el, div, span, btn, setIcon, modal, tools, 
         updateTopic(false);
       }
     }
-    summary.textContent = 'Searching…';
+    summary.textContent = zh ? '搜索中…' : 'Searching…';
     topic.disabled = true;
     try {
       currentQ = parse(q);

@@ -1,10 +1,10 @@
 # AI Archive
 
-[Download the sample vault](https://github.com/amos420/obsidian-note-graph-replay/releases/download/0.1.1/ai-papers.zip) and open the extracted folder as a vault in Obsidian. [Install Note Graph Replay](../README.md#installation) in that vault. Each of the 1,517 notes holds a paper title, publication year, DOI, OpenAlex identifier and references to other papers in the sample. The archive contains no abstracts, PDFs or plugin settings.
+[Download the sample vault](https://github.com/amos420/obsidian-note-graph-replay/releases/download/0.1.1/ai-papers.zip) and open the extracted folder as a vault in Obsidian. [Install Graph Search and Timeline](../README.md#installation) in that vault. Each of the 1,517 notes holds a paper title, publication year, DOI, OpenAlex identifier and references to other papers in the sample. The archive contains no abstracts, PDFs or plugin settings.
 
 ## Follow a citation
 
-Open **Note Graph Replay: Open dashboard** and select **Publication year**. Type `"Attention Is All You Need"` in **All fields**. The 185 matches include [the paper itself](https://arxiv.org/abs/1706.03762) and 184 notes that cite it. Select the original paper. Under **Direct links**, open **Backlinks** to inspect the citing papers or **Outgoing** to see the four sources in the sample. These totals apply only to this archive.
+Open **Graph Search and Timeline: Open dashboard** and select **Publication year**. Type `"Attention Is All You Need"` in **All fields**. The 185 matches include [the paper itself](https://arxiv.org/abs/1706.03762) and 184 notes that cite it. Select the original paper. Under **Direct links**, open **Backlinks** to inspect the citing papers or **Outgoing** to see the four sources in the sample. These totals apply only to this archive.
 
 ## How we selected the papers
 
@@ -31,7 +31,7 @@ We searched titles in [OpenAlex Works](https://api.openalex.org/works) on 18 Dec
 3. We checked the references for three papers in the demonstration. [BERT](https://aclanthology.org/N19-1423.pdf#page=11) and [ViT](https://arxiv.org/pdf/2010.11929#page=12) cite the Transformer paper, but the matched IDs missed these two links. The snapshot marks both additions as `verified`. [DETR](https://arxiv.org/pdf/2005.12872#page=19) already had the link. We did not check every OpenAlex reference against a PDF.
 4. We removed 31 papers with no links in the sample. The final graph contains 14,629 database links and two manually verified additions. Of the 14,631 links, 4,134 connect different folders. Obsidian computes backlinks from these links.
 
-The sample favors highly cited, connected papers. Cluster sizes can differ from folder counts because Note Graph Replay also considers links. A line appears once both endpoints are visible. You cannot infer historical citation counts or field sizes from the animation.
+The sample favors highly cited, connected papers. Cluster sizes can differ from folder counts because Graph Search and Timeline also considers links. A line appears once both endpoints are visible. You cannot infer historical citation counts or field sizes from the animation.
 
 <details>
 <summary>Check the timeline by publication year</summary>

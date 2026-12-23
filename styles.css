@@ -61,9 +61,10 @@
 }
 .fo-name {
   font-size: 19px;
-  letter-spacing: 1px;
+  line-height: 1.2;
   font-weight: 660;
-  white-space: nowrap;
+  max-width: 14em;
+  text-wrap: balance;
 }
 .fo-code {
   color: var(--fo-light);
@@ -463,6 +464,7 @@
   }
   .fo-name {
     font-size: 16px;
+    max-width: 8em;
   }
 
   .fo-card .fo-mini {

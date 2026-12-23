@@ -86,7 +86,7 @@ class Preferences extends PluginSettingTab {
       [
         'vectors',
         'Allow Vault Curate',
-        'Requires the local WASM backend. When off, Note Graph Replay does not read vectors or forward queries. Check third-party settings separately.',
+        'Requires the local WASM backend. When off, the dashboard does not read vectors or forward queries. Check third-party settings separately.',
       ],
       [
         'persistActivity',

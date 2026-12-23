@@ -4,6 +4,7 @@ const fs = require('node:fs'),
 const m = require('../manifest.json'),
   pkg = require('../package.json');
 assert.equal(m.id, pkg.name);
+assert.match(m.name, /^[A-Za-z0-9 ()+-]+$/, 'Use directory-compatible name characters');
 assert.equal(m.version, pkg.version);
 const lock = require('../package-lock.json');
 assert.equal(lock.version, m.version);
@@ -15,7 +16,9 @@ if (process.env.GITHUB_REF_TYPE === 'tag') {
   assert.equal(process.env.GITHUB_REF_NAME, m.version, 'Release tag must match manifest');
 }
 for (const file of ['README.md', 'README.zh-CN.md']) {
-  const link = fs.readFileSync(file, 'utf8').match(/^\[plugin\]: (.+)$/m)?.[1];
+  const guide = fs.readFileSync(file, 'utf8');
+  assert(guide.split('\n')[0].includes(m.name), 'Check the display name in ' + file);
+  const link = guide.match(/^\[plugin\]: (.+)$/m)?.[1];
   assert.equal(
     link,
     `https://github.com/amos420/obsidian-note-graph-replay/releases/download/${m.version}/${m.id}-${m.version}.zip`,

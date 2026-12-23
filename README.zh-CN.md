@@ -1,15 +1,18 @@
-# Note Graph Replay for Obsidian · 笔记图谱回放
+# 图谱搜索与时间轴 · Graph Search and Timeline
 
-[English](README.md) · **简体中文** | Obsidian 桌面版 1.8.0 及以上 · 英文界面 · 搜索和回放可离线使用
+[English](README.md) · **简体中文** · Obsidian 桌面版 1.8.0 及以上
 
-**在图谱上按时间回放全文搜索结果。** 用项目名搜索 Markdown 笔记，只回放命中的笔记，再沿反向链接找到当初做决定的那份会议纪要。
+**搜一个项目名，看它如何从想法变成方案。** 全文搜索会在关系图谱上高亮命中的笔记。用时间轴只回放这些笔记，再沿反向链接找到当初的会议纪要。全程可离线使用，无需 API 密钥。
 
-[**从 Obsidian 社区安装**][directory] · [手动安装（ZIP）](#手动安装) · [35 秒演示（MP4）][demo] · [试用示例库](#示例库)
+[**从 Obsidian 社区安装**][directory] · [35 秒演示][demo] · [试用示例库](#示例库) · [手动安装](#手动安装)
 
 ## 安装
 
-1. 在「设置 → 第三方插件 → 浏览」中搜索 **Note Graph Replay**，点击「安装」，再点击「启用」。
-2. 打开命令面板，运行 `Note Graph Replay: Search notes on the graph`。等 Obsidian 建好索引，输入关键词，点击 **Replay results** 回放搜索结果。
+1. 在「设置 → 第三方插件 → 浏览」中搜索 **Graph Search and Timeline**，认准作者 **amos420**，安装并启用。
+2. 点击左侧的轨道图标，或打开命令面板搜索「图谱搜索」。英文界面运行 `Graph Search and Timeline: Search notes on the graph`。
+3. 输入项目名，或用英文双引号搜索原话。点击「回放结果」按时间查看命中的笔记。双击节点即可打开原文。
+
+原名 **Note Graph Replay（笔记图谱回放）**。已安装的用户直接更新即可，设置、快捷键和插件目录不变。演示和截图沿用旧版。中文环境下，命令和主要搜索操作显示中文，部分面板仍为英文。
 
 ![搜索 Transformer 后，Obsidian 图谱高亮显示标题或别名匹配的 72 篇论文，旁边可查看选中笔记的链接和原文](docs/preview.png)
 
@@ -26,8 +29,8 @@
 ## 手动安装
 
 1. [下载插件压缩包][plugin]，解压到库内的 `.obsidian/plugins/`。如果自定义过配置目录，请将路径中的 `.obsidian` 换成该目录名。
-2. 确认能找到 `.obsidian/plugins/note-graph-replay/main.js`。重启 Obsidian，在「设置 → 第三方插件」中启用 **Note Graph Replay**。
-3. 打开命令面板，运行 `Note Graph Replay: Open dashboard`。
+2. 确认能找到 `.obsidian/plugins/note-graph-replay/main.js`。重启 Obsidian，在「设置 → 第三方插件」中启用 **Graph Search and Timeline**。
+3. 打开命令面板，搜索「打开知识库仪表盘」，英文界面选择 `Graph Search and Timeline: Open dashboard`。
 
 插件直接读取库里的 Markdown 和已有链接。日常搜索和回放无需 API 密钥、独立数据库或其他插件。还没建立双链的笔记也能搜到。
 
@@ -48,13 +51,13 @@
 > [!TIP]
 > 搜索前先选择 **Publication year**。这个示例库只记录了发表年份，同一年发表的论文会一起出现。
 
-**重现页首的搜索。** 在 **All fields**（所有字段）中搜索 `Transformer`，会找到 **417 篇**，其中有些只在参考文献中提到这个词。切换到 **Title or alias**（标题或别名），点击 **Replay results**，只回放命中的 **72 篇**。
+**重现页首的搜索。** 在 **All fields**（所有字段）中搜索 `Transformer`，会找到 **417 篇**，其中有些只在参考文献中提到这个词。切换到 **Title or alias**（标题或别名），点击 **回放结果（Replay results）**，只回放命中的 **72 篇**。
 
-**谁引用了 Transformer 原论文？** 选择 **Full graph** 返回全库图谱，切回 **All fields**，搜索 `"Attention Is All You Need"`，保留英文双引号。点击 **185 条**结果中排在首位的原论文。在 **Direct links** 中，点击左侧的 **Backlinks** 可查看引用它的 **184 篇**论文，点击右侧的 **Outgoing** 可查看它引用的 **4 篇**样本论文。
+**谁引用了 Transformer 原论文？** 选择 **完整图谱（Full graph）** 返回全库图谱，切回 **All fields**，搜索 `"Attention Is All You Need"`，保留英文双引号。点击 **185 条**结果中排在首位的原论文。在 **直接链接（Direct links）** 中，点击左侧的 **Backlinks** 可查看引用它的 **184 篇**论文，点击右侧的 **Outgoing** 可查看它引用的 **4 篇**样本论文。
 
 ![选中 Transformer 原论文后，图中显示入链、出链，下方的 Source 面板定位到原文](docs/citation.png)
 
-**只看一小组论文。** 在 **All fields** 中搜索 `"Attention Is All You Need" arxiv`，点击 **Replay results**。这组结果有 **28 篇**论文，彼此之间有 **55 条**引用。**Direct links** 的计数仍以全库为准。
+**只看一小组论文。** 在 **All fields** 中搜索 `"Attention Is All You Need" arxiv`，点击 **回放结果（Replay results）**。这组结果有 **28 篇**论文，彼此之间有 **55 条**引用。**直接链接（Direct links）** 的计数仍以全库为准。
 
 **回放整个示例库。** 清空搜索，选择 **Publication year**，保持 **Clusters**（分簇）开启，点击 **Expand** 展开图谱，再点击 **Restart** 从头回放。
 
@@ -71,7 +74,7 @@
 
 **Note history** 优先读取兼容的历史档案，再看 `created`、`created_at`、`date` 等笔记属性和文件名中的日期。选中笔记，点击 **Date source** 就能核对日期依据。缺日期的笔记归入 **Undated**。想看近期改过哪些笔记，可以选择 **Last modified** 按最后修改时间回放。
 
-笔记时间轴按有记录的日期逐日推进。同一天的笔记如果有时分秒，还能按时间先后出现。想只看某个月，可以搜索 `after:2024-05-01 before:2024-06-01`，再点击 **Replay results**。插件没有按月分组的选项。**Publication year** 即使读到完整发表日期，也只按年份分组。
+笔记时间轴按有记录的日期逐日推进。同一天的笔记如果有时分秒，还能按时间先后出现。想只看某个月，可以搜索 `after:2024-05-01 before:2024-06-01`，再点击 **回放结果（Replay results）**。插件没有按月分组的选项。**Publication year** 即使读到完整发表日期，也只按年份分组。
 
 如果想按发表年看论文，先在笔记属性里填 `type: paper` 和 `publication_year: 2020`，年份换成实际发表年。按发表年回放时，如果搜索结果中有普通笔记或缺少年份的文献，仪表盘会切回库的默认时间轴。
 
@@ -91,7 +94,7 @@
 <details>
 <summary><strong>怎样随库启动、升级或卸载？</strong></summary>
 
-在插件设置中启用 `Open on startup`。Windows 也可以将 [Open-NoteGraphReplay.bat](extras/Open-NoteGraphReplay.bat) 放到已注册的库根目录，双击启动。多个库同名时请用插件设置。
+在插件设置中启用 `Open on startup`。Windows 也可以将 [Open-GraphSearch.bat](extras/Open-GraphSearch.bat) 放到已注册的库根目录，双击启动。多个库同名时请用插件设置。
 
 升级前先停用插件并备份插件目录。仅替换 `main.js`、`manifest.json`、`styles.css`、`NOTICE.txt` 和 `LICENSE`，保留已有的 `data.json` 和 `history.json`，再启用插件。卸载前请先导出需要保留的摘录。
 
@@ -104,7 +107,7 @@
 反馈问题时，请附上 Obsidian 和插件版本以及复现步骤。公开提交前请用示例库或虚构笔记复现，避免上传私人内容。
 
 [directory]: https://community.obsidian.md/plugins/note-graph-replay
-[plugin]: https://github.com/amos420/obsidian-note-graph-replay/releases/download/0.1.1/note-graph-replay-0.1.1.zip
+[plugin]: https://github.com/amos420/obsidian-note-graph-replay/releases/download/0.2.0/note-graph-replay-0.2.0.zip
 [demo]: https://github.com/amos420/obsidian-note-graph-replay/releases/download/0.1.1/demo.mp4
 [guide]: https://github.com/amos420/obsidian-note-graph-replay/releases/download/0.1.1/guide.mp4
 [vault]: https://github.com/amos420/obsidian-note-graph-replay/releases/download/0.1.1/ai-papers.zip

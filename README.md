@@ -1,15 +1,18 @@
-# Note Graph Replay for Obsidian
+# Graph Search and Timeline for Obsidian
 
-**English** · [简体中文](README.zh-CN.md) | Plugin for Obsidian Desktop 1.8.0+ · Offline search and replay
+**English** · [简体中文 · 图谱搜索与时间轴](README.zh-CN.md) · Obsidian Desktop 1.8.0+
 
-**Replay full-text search results on a graph.** Search your Markdown notes for a project name. Watch just the matches appear in date order, then follow a backlink to the meeting notes that explain a decision.
+**Find a topic in your notes and see how it developed.** Full-text search highlights matches on a knowledge graph. Replay only those notes on a timeline, then follow backlinks to the original passages. Search runs offline without an API key.
 
-[**Add to Obsidian**][directory] · [Manual install (ZIP)](#manual-installation) · [35-second demo (MP4)][demo] · [Try the sample vault](#sample-vault)
+[**Install in Obsidian**][directory] · [35-second demo][demo] · [Sample vault](#sample-vault) · [Manual install](#manual-installation)
 
 ## Installation
 
-1. In **Settings → Community plugins → Browse**, find **Note Graph Replay**. Select **Install**, then **Enable**.
-2. Run `Note Graph Replay: Search notes on the graph` from the command palette. Once Obsidian finishes indexing, enter a phrase and select **Replay results**.
+1. Open **Settings → Community plugins → Browse**. Search for **Graph Search and Timeline** by **amos420**, then install and enable it.
+2. Click the **orbit** icon in the left ribbon or run **Graph Search and Timeline: Search notes on the graph** from the command palette.
+3. Enter a project name or a phrase in quotes. Choose **Replay results** to see the matches in date order. Double-click a node to open the note.
+
+Previously **Note Graph Replay**. If you already have it, update in place. Your settings, hotkeys and plugin folder stay the same. The demo and screenshots show the earlier name.
 
 ![Obsidian highlights 72 title or alias matches for Transformer, with the selected note’s links and source text alongside](docs/preview.png)
 
@@ -26,14 +29,14 @@
 ## Manual installation
 
 1. [Download the plugin ZIP][plugin] and extract it into your vault’s `.obsidian/plugins/` folder. If you use a custom configuration folder, substitute its name for `.obsidian`.
-2. Check that `.obsidian/plugins/note-graph-replay/main.js` exists. Restart Obsidian and enable **Note Graph Replay** under **Settings → Community plugins**.
-3. Run `Note Graph Replay: Open dashboard` from the command palette.
+2. Check that `.obsidian/plugins/note-graph-replay/main.js` exists. Restart Obsidian and enable **Graph Search and Timeline** under **Settings → Community plugins**.
+3. Run `Graph Search and Timeline: Open dashboard` from the command palette.
 
 The plugin reads the Markdown files and links already in your vault. Local search and playback work without an API key, a separate database or other plugins. You can search notes even if you haven't linked them yet.
 
 ## Privacy and file access
 
-Note Graph Replay is free and open source. It has no account, analytics, ads or built-in network requests. Search and replay read Markdown, links, properties and graph color rules in the current vault. You can use both offline.
+Graph Search and Timeline is free and open source. It has no account, analytics, ads or built-in network requests. Search and replay read Markdown, links, properties and graph color rules in the current vault. You can use both offline.
 
 - **Saved data.** Saved searches, excerpts and preferences go into the plugin’s local `data.json`. Sync and backups may include this file. Search history and reading position are off by default.
 - **Optional tools.** Local indexes, skill detection and Vault Curate are optional. Enabling Vault Curate passes search terms to that separate plugin’s local WASM backend. Check its own network settings first. Copying a task puts note paths on the clipboard. Review them before sharing.
@@ -91,7 +94,7 @@ Searching, replaying and saving excerpts leave source notes unchanged. Search hi
 <details>
 <summary><strong>How do I open the dashboard on startup or update it?</strong></summary>
 
-Enable **Open on startup** in plugin settings. On Windows you can also put [Open-NoteGraphReplay.bat](extras/Open-NoteGraphReplay.bat) in the root of a registered vault. Use the setting if two vaults share a name.
+Enable **Open on startup** in plugin settings. On Windows you can also put [Open-GraphSearch.bat](extras/Open-GraphSearch.bat) in the root of a registered vault. Use the setting if two vaults share a name.
 
 To update, disable the plugin and back up its folder. Replace only `main.js`, `manifest.json`, `styles.css`, `NOTICE.txt` and `LICENSE`. Keep `data.json` and `history.json` if present. Re-enable the plugin. Export any excerpts you want to keep before uninstalling.
 
@@ -104,7 +107,7 @@ To update, disable the plugin and back up its folder. Replace only `main.js`, `m
 If you report a problem, include your Obsidian and plugin versions and steps to reproduce it. Please use the sample vault or fictional notes to keep private data out of public issues.
 
 [directory]: https://community.obsidian.md/plugins/note-graph-replay
-[plugin]: https://github.com/amos420/obsidian-note-graph-replay/releases/download/0.1.1/note-graph-replay-0.1.1.zip
+[plugin]: https://github.com/amos420/obsidian-note-graph-replay/releases/download/0.2.0/note-graph-replay-0.2.0.zip
 [demo]: https://github.com/amos420/obsidian-note-graph-replay/releases/download/0.1.1/demo.mp4
 [guide]: https://github.com/amos420/obsidian-note-graph-replay/releases/download/0.1.1/guide.mp4
 [vault]: https://github.com/amos420/obsidian-note-graph-replay/releases/download/0.1.1/ai-papers.zip
