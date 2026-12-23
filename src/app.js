@@ -1,7 +1,6 @@
 'use strict';
 const {
   Plugin,
-  getLanguage,
   ItemView,
   Modal,
   FuzzySuggestModal,
@@ -25,6 +24,7 @@ const { readGroups, assign } = require('./blocks');
 const { extract, clipping } = require('./clip');
 const { options, Preferences } = require('./settings');
 const { name: NAME } = require('../manifest.json');
+const { translator } = require('./i18n');
 const TYPE = 'note-graph-replay-view';
 const SKILLS = {
   Markdown: ['obsidian-markdown', 'file-text', 'Extract claims and sources'],
@@ -41,7 +41,7 @@ function el(parent, tag, cls = '', text) {
 }
 const div = (p, cls, t) => el(p, 'div', cls, t);
 const span = (p, cls, t) => el(p, 'span', cls, t);
-function btn(p, label, action, cls = '', icon, hint) {
+function btn(tr, p, label, action, cls = '', icon, hint) {
   const b = el(p, 'button', cls);
   b.type = 'button';
   if (icon) setIcon(span(b, 'fo-icon'), icon);
@@ -54,7 +54,7 @@ function btn(p, label, action, cls = '', icon, hint) {
     try {
       await action(b);
     } catch (e) {
-      new Notice('Action failed · ' + e.message);
+      new Notice(tr('Action failed · ') + tr(e.message));
     }
   };
   return b;
@@ -66,9 +66,9 @@ function modal(app, heading, fill) {
   fill(m.contentEl, m);
   m.open();
 }
-function choose(app, label, items, accept) {
+function choose(tr, app, label, items, accept) {
   if (!items.length) {
-    new Notice(label + ' · No matching files');
+    new Notice(label + tr(' · No matching files'));
     return;
   }
   class FileSelector extends FuzzySuggestModal {
@@ -83,11 +83,12 @@ function choose(app, label, items, accept) {
     }
   }
   const m = new FileSelector(app);
-  m.setPlaceholder(label + ' · ' + fmt(items.length) + ' files');
+  m.setPlaceholder(label + ' · ' + fmt(items.length) + tr(' files'));
   m.open();
 }
-function pathFor(app, folder, stem, extension) {
-  if (folder && !app.vault.getFolderByPath(folder)) throw new Error('Folder not found · ' + folder);
+function pathFor(tr, app, folder, stem, extension) {
+  if (folder && !app.vault.getFolderByPath(folder))
+    throw new Error(tr('Folder not found · ') + folder);
   const base = (folder ? folder + '/' : '') + stamp().prefix + '_' + fileStem(stem);
   let path = base + extension,
     i = 1;
@@ -103,7 +104,7 @@ class Desk extends ItemView {
     return 'orbit';
   }
   getDisplayText() {
-    return NAME;
+    return this.owner?.tr(NAME) ?? NAME;
   }
   async onOpen() {
     this.alive = true;
@@ -116,7 +117,7 @@ class Desk extends ItemView {
       '(prefers-reduced-motion: reduce)'
     ).matches;
     this.contentEl.classList.add('fo-shell');
-    this.contentEl.textContent = 'Reading local index…';
+    this.contentEl.textContent = this.owner.tr('Reading local index…');
     const plan = (f) => {
       if (!this.alive || (f?.extension && !['md', 'canvas', 'base'].includes(f.extension))) return;
       this.contentEl.ownerDocument.defaultView.clearTimeout(this.delay);
@@ -177,7 +178,9 @@ class Desk extends ItemView {
         d.hubs.find((n) => n.incoming.length >= 3 && n.outgoing.length >= 3) ||
         d.hubs[0];
       this.chosen = null;
-      this.record(reason, fmt(d.nodes.length) + ' notes · dated ' + fmt(d.indexed));
+      const total = fmt(d.nodes.length),
+        dated = fmt(d.indexed);
+      this.record(reason, (tr) => total + tr(' notes · dated ') + dated);
       this.renderDesk();
       if (cold) {
         const [index, hints] = await Promise.all([
@@ -212,7 +215,7 @@ class Desk extends ItemView {
       if (!this.alive || serial !== this.serial) return;
       this.skills = Object.fromEntries(Object.keys(SKILLS).map((k, i) => [k, has[i]]));
       this.record('Available skills', has.filter(Boolean).length + ' / 4');
-      if (!current.length) this.record('No graph color rules', 'Use folder colors');
+      if (!current.length) this.record('No graph color rules', (tr) => tr('Use folder colors'));
       this.groups = current;
       const classify = groupClassifier(current);
       for (const n of d.nodes) n.color = classify(n.f.path);
@@ -220,21 +223,42 @@ class Desk extends ItemView {
       else this.graph?.paint();
       this.drawFlow();
     } catch {
-      new Notice('Could not load the dashboard. Check the local indexes and try refreshing.');
+      new Notice(
+        this.owner.tr('Could not load the dashboard. Check the local indexes and try refreshing.')
+      );
     }
   }
+  refreshLanguage() {
+    if (!this.data) {
+      this.contentEl.textContent = this.owner.tr('Reading local index…');
+      return;
+    }
+    this.deskSearch?.destroy();
+    this.graph?.destroy();
+    this.renderDesk();
+  }
   renderDesk() {
+    const { btn, choose } = this.owner;
     const d = this.data,
       root = this.contentEl;
+    for (const n of d.nodes) {
+      if (n.block?.id === 'path/Vault root') n.block.label = this.owner.tr('Vault root');
+    }
     root.replaceChildren();
     if (!this.node) {
       this.wrap = div(root, 'fo-wrap');
       div(
         this.wrap,
         'fo-note',
-        'No Markdown notes yet. Create a note to start exploring your graph.'
+        this.owner.tr('No Markdown notes yet. Create a note to start exploring your graph.')
       );
-      btn(this.wrap, 'Clip a note', () => this.clip(), 'fo-solid', 'clipboard-paste');
+      btn(
+        this.wrap,
+        this.owner.tr('Clip a note'),
+        () => this.clip(),
+        'fo-solid',
+        'clipboard-paste'
+      );
       return;
     }
     this.wrap = div(root, 'fo-wrap');
@@ -243,7 +267,7 @@ class Desk extends ItemView {
     const brand = div(top, 'fo-brand');
     setIcon(span(brand, 'fo-logo'), 'orbit');
     const name = div(brand, '');
-    div(name, 'fo-name', this.owner.zh ? '图谱搜索与时间轴' : NAME);
+    div(name, 'fo-name', this.owner.tr(NAME));
     const nums = div(top, 'fo-nums');
     const stat = (name, n, action, note) => {
       const s = btn(nums, '', action, 'fo-stat', null, note);
@@ -251,38 +275,45 @@ class Desk extends ItemView {
       span(s, 'fo-stat-label', name);
     };
     stat(
-      'Notes',
+      this.owner.tr('Notes'),
       d.nodes.length,
-      () => this.find(d.hubs, 'All notes'),
-      'Browse all Markdown notes'
+      () => this.find(d.hubs, this.owner.tr('All notes')),
+      this.owner.tr('Browse all Markdown notes')
     );
     stat(
-      'Links',
+      this.owner.tr('Links'),
       d.edges.length,
       () => this.help(),
-      'Unique directed links between Markdown notes'
+      this.owner.tr('Unique directed links between Markdown notes')
     );
     stat(
-      'Orphans',
+      this.owner.tr('Orphans'),
       d.orphan.length,
-      () => this.find(d.orphan, 'Orphan notes'),
-      'Browse notes with no links to other notes'
+      () => this.find(d.orphan, this.owner.tr('Orphan notes')),
+      this.owner.tr('Browse notes with no links to other notes')
     );
     stat(
-      'Canvases',
+      this.owner.tr('Canvases'),
       this.canvases.length,
-      () => choose(this.app, 'Open canvas', this.canvases, (f) => this.openFile(f)),
-      'Browse canvases'
+      () => choose(this.app, this.owner.tr('Open canvas'), this.canvases, (f) => this.openFile(f)),
+      this.owner.tr('Browse canvases')
     );
     const tools = div(top, 'fo-tools');
-    btn(tools, 'Clip', () => this.clip(), 'fo-solid', 'clipboard-paste', 'Paste a clipping');
+    btn(
+      tools,
+      this.owner.tr('Clip'),
+      () => this.clip(),
+      'fo-solid',
+      'clipboard-paste',
+      this.owner.tr('Paste a clipping')
+    );
     this.pauseButton = btn(
       tools,
       '',
       () => this.graph.toggle(),
       'fo-square',
       'pause',
-      'Pause motion'
+      this.owner.tr('Pause motion')
     );
     btn(
       tools,
@@ -290,9 +321,16 @@ class Desk extends ItemView {
       () => this.reloadData('Manual refresh'),
       'fo-square',
       'refresh-cw',
-      'Refresh the local index and view'
+      this.owner.tr('Refresh the local index and view')
     );
-    btn(tools, '', () => this.help(), 'fo-square', 'circle-help', 'How to use ' + NAME);
+    btn(
+      tools,
+      '',
+      () => this.help(),
+      'fo-square',
+      'circle-help',
+      this.owner.tr('How to use ') + this.owner.tr(NAME)
+    );
     const grid = div(this.wrap, 'fo-grid');
     const panel = (i, name, en) => {
       const box = el(grid, 'section', 'fo-panel fo-p' + i),
@@ -303,9 +341,9 @@ class Desk extends ItemView {
       const tools = div(h, 'fo-tools');
       return [box, tools];
     };
-    const [p1, t1] = panel(1, this.owner.zh ? '时间轴' : 'Timeline', '');
-    const [p2, t2] = panel(2, this.owner.zh ? '直接链接' : 'Direct links', '');
-    btn(t2, 'Export canvas', () => this.exportCanvas(), '', 'download');
+    const [p1, t1] = panel(1, this.owner.tr('Timeline'), '');
+    const [p2, t2] = panel(2, this.owner.tr('Direct links'), '');
+    btn(t2, this.owner.tr('Export canvas'), () => this.exportCanvas(), '', 'download');
     this.wires = div(p2, 'fo-wire fo-dots');
     this.flow = div(p2, 'fo-foot fo-links');
     this.deskSearch = attach(this, {
@@ -321,11 +359,13 @@ class Desk extends ItemView {
       choose,
       skills: SKILLS,
     });
-    this.record('Resolved links', fmt(d.edges.length) + ' links');
+    const links = fmt(d.edges.length);
+    this.record('Resolved links', (tr) => links + tr(' links'));
     this.graph = mapGraph(this, p1, t1, { btn, span, div, el, setIcon, modal });
     this.select(this.node, true, this.queryState.line);
     this.deskSearch.start();
-    if (this.index === undefined) div(p1, 'fo-loading-history', 'Checking note history…');
+    if (this.index === undefined)
+      div(p1, 'fo-loading-history', this.owner.tr('Checking note history…'));
     if (this.locate) {
       this.locate = false;
       this.graph.reveal(this.node);
@@ -336,11 +376,11 @@ class Desk extends ItemView {
     this.wrap.classList.toggle('fo-paused', value);
     const b = this.pauseButton;
     setIcon(b.firstChild, value ? 'play' : 'pause');
-    b.title = value ? 'Resume motion' : 'Pause motion';
+    b.title = value ? this.owner.tr('Resume motion') : this.owner.tr('Pause motion');
     b.setAttribute('aria-label', b.title);
   }
   find(nodes, label) {
-    choose(
+    this.owner.choose(
       this.app,
       label,
       nodes.map((n) => n.f),
@@ -352,7 +392,7 @@ class Desk extends ItemView {
       const live = this.app.vault.getAbstractFileByPath(file.path);
       if (!live) {
         const text = await this.app.vault.adapter.read(file.path);
-        return modal(this.app, 'Updating index · Read-only preview', (p) =>
+        return modal(this.app, this.owner.tr('Updating index · Read-only preview'), (p) =>
           div(p, 'fo-full', text)
         );
       }
@@ -371,6 +411,7 @@ class Desk extends ItemView {
     return this.deskSearch.show(n, line, initial);
   }
   drawFlow() {
+    const { btn } = this.owner;
     const w = this.wires,
       n = this.node,
       f = this.flow;
@@ -392,12 +433,25 @@ class Desk extends ItemView {
       b.style.setProperty('--node', a.color);
       b.style.left = x + '%';
       b.style.top = y + '%';
-      span(b, 'fo-mini', c ? 'Current note' : a.domain);
+      span(
+        b,
+        'fo-mini',
+        c
+          ? this.owner.tr('Current note')
+          : a.domain === 'Vault root'
+            ? this.owner.tr(a.domain)
+            : a.domain
+      );
       span(b, 'fo-clamp', a.name);
     };
     card(n, 50, 50, true);
     sides(n).forEach((arr, j) => {
-      if (!arr.length) span(w, 'fo-empty fo-side' + j, j ? 'No outgoing links' : 'No backlinks');
+      if (!arr.length)
+        span(
+          w,
+          'fo-empty fo-side' + j,
+          j ? this.owner.tr('No outgoing links') : this.owner.tr('No backlinks')
+        );
       arr.forEach((a, i) => {
         const y = 50 + (i - (arr.length - 1) / 2) * 32;
         const path = svg.ownerDocument.createElementNS(svg.namespaceURI, 'path');
@@ -416,43 +470,46 @@ class Desk extends ItemView {
     });
     btn(
       f,
-      (this.owner.zh ? '反向链接 ' : 'Backlinks ') + fmt(n.incoming.length),
-      () => this.find(n.incoming, 'Links to this note'),
+      this.owner.tr('Backlinks ') + fmt(n.incoming.length),
+      () => this.find(n.incoming, this.owner.tr('Links to this note')),
       '',
       'log-in'
     );
-    span(f, 'fo-hint', 'Up to three notes per side');
+    span(f, 'fo-hint', this.owner.tr('Up to three notes per side'));
     btn(
       f,
-      (this.owner.zh ? '出链 ' : 'Outgoing ') + fmt(n.outgoing.length),
-      () => this.find(n.outgoing, 'Links from this note'),
+      this.owner.tr('Outgoing ') + fmt(n.outgoing.length),
+      () => this.find(n.outgoing, this.owner.tr('Links from this note')),
       '',
       'log-out'
     );
   }
   showTask() {
+    const { btn } = this.owner;
     const mode = this.mode,
-      message = promptFor(mode, this.node);
+      message = promptFor(mode, this.node, this.owner.tr);
     if (this.skills[mode] === undefined) {
-      new Notice('Still scanning for local skills. Try again shortly.');
+      new Notice(this.owner.tr('Still scanning for local skills. Try again shortly.'));
       return;
     }
-    modal(this.app, 'Copy task · ' + mode, (p, m) => {
+    modal(this.app, this.owner.tr('Copy task · ') + mode, (p, m) => {
       div(
         p,
         'fo-note',
-        'Copy the task, then review it in a Codex conversation for this vault before sending. The dashboard does not call a model.'
+        this.owner.tr(
+          'Copy the task, then review it in a Codex conversation for this vault before sending. The dashboard does not call a model.'
+        )
       );
       const ta = el(p, 'textarea', 'fo-text');
       ta.value = message;
       ta.readOnly = true;
       btn(
         p,
-        'Copy task',
+        this.owner.tr('Copy task'),
         async () => {
           await p.ownerDocument.defaultView.navigator.clipboard.writeText(message);
           this.record('Copy task', mode);
-          new Notice('Copied task and file paths');
+          new Notice(this.owner.tr('Copied task and file paths'));
           m.close();
         },
         'fo-solid',
@@ -461,32 +518,33 @@ class Desk extends ItemView {
     });
   }
   async save(folder, stem, ext, content) {
-    const target = pathFor(this.app, folder, stem, ext);
+    const target = pathFor(this.owner.tr, this.app, folder, stem, ext);
     const f = await this.app.vault.create(target, content);
     this.record('New file', f.name);
-    new Notice('Saved to ' + target);
+    new Notice(this.owner.tr('Saved to ') + target);
     return f;
   }
   exportCanvas() {
+    const { btn } = this.owner;
     const n = this.node,
-      stem = n.name + 'Links',
+      stem = n.name + this.owner.tr('Links'),
       folder = this.owner.options.canvasFolder,
-      c = makeCanvas(n);
-    modal(this.app, 'Export direct links to Canvas', (p, m) => {
+      c = makeCanvas(n, this.owner.tr);
+    modal(this.app, this.owner.tr('Export direct links to Canvas'), (p, m) => {
       div(
         p,
         'fo-note',
         n.name +
           ' · ' +
           c.nodes.length +
-          ' file cards, ' +
+          this.owner.tr(' file cards, ') +
           c.edges.length +
-          ' directed links. A note linked in both directions appears on each side.'
+          this.owner.tr(' directed links. A note linked in both directions appears on each side.')
       );
-      div(p, 'fo-note', pathFor(this.app, folder, stem, '.canvas'));
+      div(p, 'fo-note', pathFor(this.owner.tr, this.app, folder, stem, '.canvas'));
       btn(
         p,
-        'Create and open',
+        this.owner.tr('Create and open'),
         async (b) => {
           b.disabled = true;
           try {
@@ -503,11 +561,14 @@ class Desk extends ItemView {
     });
   }
   clip() {
-    modal(this.app, 'Paste a clipping', (p, m) => {
+    const { btn } = this.owner;
+    modal(this.app, this.owner.tr('Paste a clipping'), (p, m) => {
       div(
         p,
         'fo-note',
-        'Paste a selection from a web page. Formatted content is converted to Markdown locally. Plain text stays intact. Check the source and text before saving.'
+        this.owner.tr(
+          'Paste a selection from a web page. Formatted content is converted to Markdown locally. Plain text stays intact. Check the source and text before saving.'
+        )
       );
       const input = (label, tag = 'input') => {
         const a = el(p, tag, 'fo-text');
@@ -515,15 +576,15 @@ class Desk extends ItemView {
         a.setAttribute('aria-label', label);
         return a;
       };
-      const name = input('Title (required)'),
-        source = input('Source URL (optional)'),
-        ta = input('Paste here and edit before saving', 'textarea');
+      const name = input(this.owner.tr('Title (required)')),
+        source = input(this.owner.tr('Source URL (optional)')),
+        ta = input(this.owner.tr('Paste here and edit before saving'), 'textarea');
       const status = div(
         p,
         'fo-note',
-        'Save to ' +
-          (this.owner.options.clipFolder || 'Vault root') +
-          ' as a draft. Images are not downloaded.'
+        this.owner.tr('Save to ') +
+          (this.owner.options.clipFolder || this.owner.tr('Vault root')) +
+          this.owner.tr(' as a draft. Images are not downloaded.')
       );
       ta.onpaste = (e) => {
         const html = e.clipboardData?.getData('text/html'),
@@ -531,7 +592,7 @@ class Desk extends ItemView {
         if (!html) return;
         e.preventDefault();
         if (html.length > 3000000) {
-          status.textContent = 'Selection too long. Paste it in smaller sections.';
+          status.textContent = this.owner.tr('Selection too long. Paste it in smaller sections.');
           return;
         }
         try {
@@ -539,18 +600,18 @@ class Desk extends ItemView {
           ta.setRangeText(result.content, ta.selectionStart, ta.selectionEnd, 'end');
           if (!name.value) name.value = result.title;
           status.textContent =
-            result.engine +
-            ' · Extracted ' +
+            this.owner.tr(result.engine) +
+            this.owner.tr(' · Extracted ') +
             result.content.length +
-            ' characters. Review before saving.';
+            this.owner.tr(' characters. Review before saving.');
         } catch {
           ta.setRangeText(plain, ta.selectionStart, ta.selectionEnd, 'end');
-          status.textContent = 'Extraction failed. Using plain text instead.';
+          status.textContent = this.owner.tr('Extraction failed. Using plain text instead.');
         }
       };
       btn(
         p,
-        'Save draft',
+        this.owner.tr('Save draft'),
         async (b) => {
           const title = name.value.trim();
           const md = clipping(title, source.value.trim(), ta.value.trim());
@@ -570,6 +631,7 @@ class Desk extends ItemView {
     });
   }
   fullRead() {
+    const { btn } = this.owner;
     const n = this.node;
     modal(this.app, n.name, (p, m) => {
       m.modalEl.classList.add('fo-wide');
@@ -577,7 +639,7 @@ class Desk extends ItemView {
       body.style.fontSize = this.scale + 'px';
       btn(
         p,
-        'Open full note',
+        this.owner.tr('Open full note'),
         () => {
           m.close();
           this.openFile(n.f);
@@ -592,23 +654,47 @@ class Desk extends ItemView {
     this.logs.length = Math.min(this.logs.length, 36);
   }
   help() {
-    modal(this.app, NAME + ' guide', (p) => {
+    modal(this.app, this.owner.tr(NAME) + this.owner.tr(' guide'), (p) => {
       const notes = [
-        this.owner.zh
-          ? '按 Ctrl+K 或 Cmd+K 搜索笔记。点击「回放结果」按时间查看命中的笔记，点击「完整图谱」返回。双击节点打开原文。'
-          : 'Search for a project or phrase, then choose Replay results to see matching notes by date. Double-click a node to open the original note.',
-        'The graph includes all Markdown notes, even those with no links. Links count once per direction. Self-links, unresolved targets and attachments are excluded.',
-        'Drag the timeline to pause or use arrow keys to step through dates. Expand for new entries. Select a note and open Date source for details. Overview shows all notes in scope.',
-        'Note history checks the history file, properties and file names in that order. Recorded dates may reflect imports. Recorded only excludes estimates. Undated notes appear last. Dates use UTC+8. Notes with no time on the same day appear together.',
-        'File creation uses the current copy. Last modified uses each note once. Publication year reads paper properties. After rebuilding your local history index, click Refresh.',
-        'Links reflect the current index. They appear when both notes are visible. Moving dots show link direction. Drag to pan, scroll to zoom, click to select or double-click to open. Totals and Direct links always use the full current index.',
-        'Direct links ranks neighbors by their number of connections. Related notes finds shared references and two-hop paths without writing links.',
-        'Click a lower panel heading to toggle the research panels. Expand search for more reading space. The two layouts remember their panel states for this session.',
-        'Press Ctrl+K or Cmd+K to search. Combine terms with spaces, quote phrases or exclude words with a minus. Try type:paper, path:Garden, tag:idea, before:2020-01-01 or after:2015-01-01. Date filters use note dates. After includes that day. Undated notes are excluded. Properties are searchable.',
-        'All fields checks text, paths and aliases. Optional Vault Curate results may include keyword matches. Scores are not probabilities. Exact search skips semantic results.',
-        'Search pauses playback and highlights matches. Replay results plays only those notes. All dates limits the search to visible dates until clicked again. Clear search to return. Select a result to read it. Press Enter to record a search if history is enabled.',
-        'Select a line or passage and click Save to keep its text and source. Recheck line numbers after edits. Only saved excerpts are exported or used in draft research prompts. Nothing is sent automatically.',
-        'Saved searches and excerpts are kept in data.json. Syncing plugin settings may sync this file. Search history is off by default. Check Status for indexes, activity and skills. Confirm clipping and Canvas exports before creating files.',
+        this.owner.tr(
+          'Search for a project or phrase, then choose Replay results to see matching notes by date. Double-click a node to open the original note.'
+        ),
+        this.owner.tr(
+          'The graph includes all Markdown notes, even those with no links. Links count once per direction. Self-links, unresolved targets and attachments are excluded.'
+        ),
+        this.owner.tr(
+          'Drag the timeline to pause or use arrow keys to step through dates. Expand for new entries. Select a note and open Date source for details. Overview shows all notes in scope.'
+        ),
+        this.owner.tr(
+          'Note history checks the history file, properties and file names in that order. Recorded dates may reflect imports. Recorded only excludes estimates. Undated notes appear last. Dates use UTC+8. Notes with no time on the same day appear together.'
+        ),
+        this.owner.tr(
+          'File creation uses the current copy. Last modified uses each note once. Publication year reads paper properties. After rebuilding your local history index, click Refresh.'
+        ),
+        this.owner.tr(
+          'Links reflect the current index. They appear when both notes are visible. Moving dots show link direction. Drag to pan, scroll to zoom, click to select or double-click to open. Totals and Direct links always use the full current index.'
+        ),
+        this.owner.tr(
+          'Direct links ranks neighbors by their number of connections. Related notes finds shared references and two-hop paths without writing links.'
+        ),
+        this.owner.tr(
+          'Click a lower panel heading to toggle the research panels. Expand search for more reading space. The two layouts remember their panel states for this session.'
+        ),
+        this.owner.tr(
+          'Press Ctrl+K or Cmd+K to search. Combine terms with spaces, quote phrases or exclude words with a minus. Try type:paper, path:Garden, tag:idea, before:2020-01-01 or after:2015-01-01. Date filters use note dates. After includes that day. Undated notes are excluded. Properties are searchable.'
+        ),
+        this.owner.tr(
+          'All fields checks text, paths and aliases. Optional Vault Curate results may include keyword matches. Scores are not probabilities. Exact search skips semantic results.'
+        ),
+        this.owner.tr(
+          'Search pauses playback and highlights matches. Replay results plays only those notes. All dates limits the search to visible dates until clicked again. Clear search to return. Select a result to read it. Press Enter to record a search if history is enabled.'
+        ),
+        this.owner.tr(
+          'Select a line or passage and click Save to keep its text and source. Recheck line numbers after edits. Only saved excerpts are exported or used in draft research prompts. Nothing is sent automatically.'
+        ),
+        this.owner.tr(
+          'Saved searches and excerpts are kept in data.json. Syncing plugin settings may sync this file. Search history is off by default. Check Status for indexes, activity and skills. Confirm clipping and Canvas exports before creating files.'
+        ),
       ];
       for (const text of notes) div(p, 'fo-note', text);
     });
@@ -616,10 +702,8 @@ class Desk extends ItemView {
 }
 module.exports = class DashboardPlugin extends Plugin {
   async onload() {
-    // getLanguage was added in 1.8.7. Earlier versions expose the UI language on the document.
-    const lang = getLanguage?.() || globalThis.document?.documentElement?.lang || 'en';
-    this.zh = /^zh(?:$|[-_])/i.test(lang);
     this.options = options(await this.loadData());
+    this.tr = translator(this.options.language);
     this.addSettingTab(new Preferences(this.app, this));
     this.research = this.options.research ||= {};
     if (!this.options.persistActivity) {
@@ -633,31 +717,12 @@ module.exports = class DashboardPlugin extends Plugin {
       v.owner = this;
       return v;
     });
-    const search = async () => {
+    this.search = async () => {
       const leaf = await this.openDesk();
       leaf.view.deskSearch?.focus();
     };
-    this.addCommand({
-      id: 'search-vault',
-      name: this.zh ? '图谱搜索并按时间轴回放' : 'Search notes on the graph',
-      callback: search,
-    });
-    this.addCommand({
-      id: 'open',
-      name: this.zh ? '打开知识库仪表盘' : 'Open dashboard',
-      callback: () => this.openDesk(),
-    });
-    this.addCommand({
-      id: 'from-note',
-      name: this.zh ? '在图谱中定位当前笔记' : 'Show current note on graph',
-      checkCallback: (checking) => {
-        const f = this.app.workspace.getActiveFile();
-        if (f?.extension !== 'md') return false;
-        if (!checking) this.openDesk(f.path);
-        return true;
-      },
-    });
-    this.addRibbonIcon('orbit', this.zh ? '图谱搜索与时间轴' : NAME, search);
+    this.registerCommands();
+    this.ribbon = this.addRibbonIcon('orbit', this.tr(NAME), this.search);
     this.stopped = false;
     this.register(() => {
       this.stopped = true;
@@ -666,12 +731,44 @@ module.exports = class DashboardPlugin extends Plugin {
     this.registerObsidianProtocolHandler('note-graph-replay', () => {
       this.app.workspace.onLayoutReady(() => {
         if (!this.stopped)
-          this.openDesk().catch((e) => new Notice('Could not open dashboard · ' + e.message));
+          this.openDesk().catch(
+            (e) => new Notice(this.tr('Could not open dashboard · ') + e.message)
+          );
       });
+    });
+    this.app.workspace.onLayoutReady(() => {
+      if (this.stopped || this.options.autoOpen !== true) return;
+      return this.openDesk().catch(
+        (e) => new Notice(this.tr('Could not start ') + this.tr(NAME) + ' · ' + e.message)
+      );
+    });
+  }
+  registerCommands() {
+    this.btn = btn.bind(null, this.tr);
+    this.choose = choose.bind(null, this.tr);
+    this.addCommand({
+      id: 'search-vault',
+      name: this.tr('Search notes on the graph'),
+      callback: this.search,
+    });
+    this.addCommand({
+      id: 'open',
+      name: this.tr('Open dashboard'),
+      callback: () => this.openDesk(),
+    });
+    this.addCommand({
+      id: 'from-note',
+      name: this.tr('Show current note on graph'),
+      checkCallback: (checking) => {
+        const f = this.app.workspace.getActiveFile();
+        if (f?.extension !== 'md') return false;
+        if (!checking) this.openDesk(f.path);
+        return true;
+      },
     });
     this.addCommand({
       id: 'toggle-startup',
-      name: this.zh ? '切换启动时自动打开仪表盘' : 'Toggle dashboard on startup',
+      name: this.tr('Toggle dashboard on startup'),
       callback: async () => {
         const next = { ...this.options, autoOpen: !this.options.autoOpen };
         try {
@@ -679,25 +776,46 @@ module.exports = class DashboardPlugin extends Plugin {
           this.options = next;
           new Notice(
             next.autoOpen
-              ? NAME + ' will open with this vault.'
-              : 'Startup disabled. Close this tab before exiting to prevent Obsidian from restoring it.'
+              ? this.tr(NAME) + this.tr(' will open with this vault.')
+              : this.tr(
+                  'Startup disabled. Close this tab before exiting to prevent Obsidian from restoring it.'
+                )
           );
         } catch (e) {
-          new Notice('Could not save startup preference · ' + e.message);
+          new Notice(this.tr('Could not save startup preference · ') + e.message);
         }
       },
     });
-    this.app.workspace.onLayoutReady(() => {
-      if (this.stopped || this.options.autoOpen !== true) return;
-      return this.openDesk().catch(
-        (e) => new Notice('Could not start ' + NAME + ' · ' + e.message)
-      );
+  }
+  async changeLanguage(language) {
+    if (language === this.options.language) return true;
+    if (language !== 'en' && language !== 'zh-CN') return false;
+    const write = (this.writes || Promise.resolve()).then(async () => {
+      await this.saveData({ ...this.options, language });
+      this.options.language = language;
     });
+    this.writes = write.catch(() => {});
+    try {
+      await write;
+    } catch {
+      new Notice(this.tr('Could not save the language. Try again.'));
+      return false;
+    }
+    this.tr = translator(language);
+    for (const id of ['search-vault', 'open', 'from-note', 'toggle-startup'])
+      this.removeCommand(id);
+    this.registerCommands();
+    this.ribbon?.setAttribute('aria-label', this.tr(NAME));
+    for (const { view } of this.app.workspace.getLeavesOfType(TYPE)) {
+      if (!view.alive || view.owner !== this) continue;
+      view.refreshLanguage();
+    }
+    return true;
   }
   persist() {
     this.writes = (this.writes || Promise.resolve())
       .then(() => this.saveData(this.options))
-      .catch((e) => new Notice('Could not save session · ' + e.message));
+      .catch((e) => new Notice(this.tr('Could not save session · ') + e.message));
     return this.writes;
   }
   async showDesk() {

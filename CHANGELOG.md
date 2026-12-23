@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.2.1](https://github.com/amos420/obsidian-note-graph-replay/releases/tag/0.2.1)
+
+- Start in English on all systems, including upgrades from 0.2.0. Choose **Language** in the plugin settings to switch between English and Simplified Chinese.
+- Apply the selection to commands, search, the graph and timeline, settings, dialogs and help. Each vault saves its choice independently.
+- Preserve command IDs, saved search filters, excerpts and source text across language changes.
+
 ## [0.2.0](https://github.com/amos420/obsidian-note-graph-replay/releases/tag/0.2.0)
 
 - Note Graph Replay is now **Graph Search and Timeline**. Update in place. The plugin ID, commands, URI, settings and history paths are unchanged.

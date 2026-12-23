@@ -12,6 +12,8 @@
 2. Click the **orbit** icon in the left ribbon or run **Graph Search and Timeline: Search notes on the graph** from the command palette.
 3. Enter a project name or a phrase in quotes. Choose **Replay results** to see the matches in date order. Double-click a node to open the note.
 
+**Language**  The plugin starts in English, independently of Obsidian. Choose **Settings → Graph Search and Timeline → Language → 简体中文** to switch to Simplified Chinese. Select **English** in the same dropdown to switch back. Each vault remembers its choice.
+
 Previously **Note Graph Replay**. If you already have it, update in place. Your settings, hotkeys and plugin folder stay the same. The demo and screenshots show the earlier name.
 
 ![Obsidian highlights 72 title or alias matches for Transformer, with the selected note’s links and source text alongside](docs/preview.png)
@@ -107,7 +109,7 @@ To update, disable the plugin and back up its folder. Replace only `main.js`, `m
 If you report a problem, include your Obsidian and plugin versions and steps to reproduce it. Please use the sample vault or fictional notes to keep private data out of public issues.
 
 [directory]: https://community.obsidian.md/plugins/note-graph-replay
-[plugin]: https://github.com/amos420/obsidian-note-graph-replay/releases/download/0.2.0/note-graph-replay-0.2.0.zip
+[plugin]: https://github.com/amos420/obsidian-note-graph-replay/releases/download/0.2.1/note-graph-replay-0.2.1.zip
 [demo]: https://github.com/amos420/obsidian-note-graph-replay/releases/download/0.1.1/demo.mp4
 [guide]: https://github.com/amos420/obsidian-note-graph-replay/releases/download/0.1.1/guide.mp4
 [vault]: https://github.com/amos420/obsidian-note-graph-replay/releases/download/0.1.1/ai-papers.zip

@@ -4,6 +4,7 @@ const { chronicle, moment, restore, searchMode } = require('./timeline');
 const scene = require('./scene');
 
 function mapGraph(view, panel, tools, ui) {
+  const { tr } = view.owner;
   const { btn, span, div, el, setIcon, modal } = ui;
   const doc = panel.ownerDocument,
     win = doc.defaultView;
@@ -40,16 +41,16 @@ function mapGraph(view, panel, tools, ui) {
   const holder = div(tools, 'fo-choose'),
     mode = el(holder, 'select', 'fo-mode');
   setIcon(span(holder, 'fo-choice-icon'), 'chevron-down');
-  mode.title = 'Timeline source';
+  mode.title = tr('Timeline source');
   mode.setAttribute('aria-label', mode.title);
   for (const [id, label] of [
-    ['history', 'Note history'],
-    ['verified', 'Recorded only'],
-    ['files', 'File creation'],
-    ['papersHistory', 'Paper history'],
-    ['published', 'Publication year'],
-    ['activity', 'Last modified'],
-    ['all', 'Legacy creation date'],
+    ['history', tr('Note history')],
+    ['verified', tr('Recorded only')],
+    ['files', tr('File creation')],
+    ['papersHistory', tr('Paper history')],
+    ['published', tr('Publication year')],
+    ['activity', tr('Last modified')],
+    ['all', tr('Legacy creation date')],
   ]) {
     el(mode, 'option', '', label).value = id;
   }
@@ -57,7 +58,7 @@ function mapGraph(view, panel, tools, ui) {
   view.clustered ??= true;
   const blocks = btn(
     tools,
-    'Clusters',
+    tr('Clusters'),
     () => {
       view.clustered = !view.clustered;
       c.clustered = view.clustered;
@@ -68,21 +69,21 @@ function mapGraph(view, panel, tools, ui) {
     },
     'fo-blocks',
     null,
-    'Group notes into clusters'
+    tr('Group notes into clusters')
   );
   const overview = btn(
     tools,
-    'Overview',
+    tr('Overview'),
     () => {
       allAtOnce();
     },
     'fo-all',
     null,
-    'Pause and show all notes in scope'
+    tr('Pause and show all notes in scope')
   );
   const focus = btn(
     tools,
-    'Focus',
+    tr('Focus'),
     () => {
       view.focused = !view.focused;
       if (view.focused) reveal(view.node);
@@ -91,7 +92,7 @@ function mapGraph(view, panel, tools, ui) {
     },
     'fo-focus',
     'focus',
-    'Highlight the current note and visible neighbors'
+    tr('Highlight the current note and visible neighbors')
   );
   btn(
     tools,
@@ -102,22 +103,22 @@ function mapGraph(view, panel, tools, ui) {
     },
     'fo-square fo-reset',
     'scan',
-    'Reset view'
+    tr('Reset view')
   );
   const enlarge = btn(
     tools,
-    'Expand',
+    tr('Expand'),
     () => expand(!state.expanded),
     'fo-enlarge',
     'expand',
-    'Expand graph and list new notes'
+    tr('Expand graph and list new notes')
   );
   const body = div(panel, 'fo-space'),
     box = div(body, 'fo-map'),
     canvas = el(box, 'canvas');
   canvas.setAttribute(
     'aria-label',
-    'Scroll to zoom, drag to pan, click to select, double-click to open'
+    tr('Scroll to zoom, drag to pan, click to select, double-click to open')
   );
   const empty = div(box, 'fo-no-data'),
     art = scene(canvas);
@@ -129,8 +130,8 @@ function mapGraph(view, panel, tools, ui) {
   const feed = div(aside, 'fo-arrivals');
   const facts = div(aside, 'fo-facts');
   const player = div(panel, 'fo-player');
-  const run = btn(player, '', () => toggle(), 'fo-square fo-run', 'play', 'Play timeline');
-  const restart = btn(player, '', () => begin(), 'fo-square fo-again', 'rotate-ccw', 'Restart');
+  const run = btn(player, '', () => toggle(), 'fo-square fo-run', 'play', tr('Play timeline'));
+  const restart = btn(player, '', () => begin(), 'fo-square fo-again', 'rotate-ccw', tr('Restart'));
   const date = span(player, 'fo-date');
   const rail = div(player, 'fo-rail'),
     bars = div(rail, 'fo-bars');
@@ -138,7 +139,7 @@ function mapGraph(view, panel, tools, ui) {
   range.type = 'range';
   range.min = 0;
   range.step = 1;
-  range.setAttribute('aria-label', 'Navigate between dates with notes using the arrow keys');
+  range.setAttribute('aria-label', tr('Navigate between dates with notes using the arrow keys'));
   const count = span(player, 'fo-sofar');
   const speed = btn(
     player,
@@ -149,7 +150,7 @@ function mapGraph(view, panel, tools, ui) {
     },
     'fo-speed',
     null,
-    'Playback speed · 0.5×, 1×, 2× or 4×'
+    tr('Playback speed · 0.5×, 1×, 2× or 4×')
   );
   const foot = div(panel, 'fo-foot fo-mapfoot');
   const badge = btn(
@@ -158,22 +159,22 @@ function mapGraph(view, panel, tools, ui) {
     () => {
       stop();
       const cohort = m.day?.items.slice(0, m.count - m.day.first).map((t) => t.n) || [];
-      view.find(cohort, m.day?.day + ' · Visible notes');
+      view.find(cohort, tr(m.day?.day) + tr(' · Visible notes'));
     },
     'fo-batch',
     null,
-    'Browse notes visible on this date'
+    tr('Browse notes visible on this date')
   );
   const tip = span(foot, 'fo-clip');
   const proof = btn(
     foot,
-    'Date source',
+    tr('Date source'),
     () => {
       const t = current();
       if (!t) return;
       stop();
       const h = t.n.history;
-      modal(view.app, 'Date source', (p) => {
+      modal(view.app, tr('Date source'), (p) => {
         div(p, 'fo-evidence-title', t.n.caption);
         div(p, 'fo-note', t.n.f.path);
         const grid = div(p, 'fo-evidence-grid');
@@ -182,16 +183,19 @@ function mapGraph(view, panel, tools, ui) {
           span(grid, '', value);
         };
         const stamp = (p) =>
-          p?.day ? [p.day, p.time, p.via].filter(Boolean).join('  ·  ') : 'Undated';
-        row('Order by', [t.day, t.time, t.source, t.via].filter(Boolean).join('  ·  '));
+          p?.day ? [tr(p.day), p.time, tr(p.via)].filter(Boolean).join('  ·  ') : tr('Undated');
+        row(
+          tr('Order by'),
+          [tr(t.day), t.time, tr(t.source), tr(t.via)].filter(Boolean).join('  ·  ')
+        );
         if (h) {
-          row('Earliest evidence', stamp(h));
-          row('Recorded only', stamp(h.verified));
-          row('Legacy order', h.old || 'Unknown');
+          row(tr('Earliest evidence'), stamp(h));
+          row(tr('Recorded only'), stamp(h.verified));
+          row(tr('Legacy order'), h.old || tr('Unknown'));
         }
         for (const [key, label] of [
-          ['ctime', 'File created'],
-          ['mtime', 'Last modified'],
+          ['ctime', tr('File created')],
+          ['mtime', tr('Last modified')],
         ]) {
           const x = t.n.f.stat?.[key];
           if (Number.isFinite(x))
@@ -200,24 +204,31 @@ function mapGraph(view, panel, tools, ui) {
               new Date(x + 28800000).toISOString().slice(0, 19).replace('T', ' ') + '  UTC+8'
             );
         }
-        if (!h) div(p, 'fo-note', 'History unavailable or out of date. Showing current metadata.');
+        if (!h)
+          div(p, 'fo-note', tr('History unavailable or out of date. Showing current metadata.'));
         else for (const line of h.details || []) div(p, 'fo-note', line);
         if (c.annual)
-          div(p, 'fo-note', 'Publication year uses paper properties, independently of note dates.');
+          div(
+            p,
+            'fo-note',
+            tr('Publication year uses paper properties, independently of note dates.')
+          );
         div(
           p,
           'fo-evidence-end',
-          'Recorded dates may indicate an import. Historical evidence confirms existence only. Estimated dates may predate writing. Undated notes appear last.'
+          tr(
+            'Recorded dates may indicate an import. Historical evidence confirms existence only. Estimated dates may predate writing. Undated notes appear last.'
+          )
         );
       });
     },
     'fo-proof',
     null,
-    'Inspect date sources and limits'
+    tr('Inspect date sources and limits')
   );
   const open = btn(
     foot,
-    'Open note',
+    tr('Open note'),
     () => {
       const t = current();
       if (t) {
@@ -252,10 +263,10 @@ function mapGraph(view, panel, tools, ui) {
   function expand(value) {
     state.expanded = value;
     view.wrap.classList.toggle('fo-expanded', value);
-    enlarge.lastElementChild.textContent = value ? 'Collapse' : 'Expand';
+    enlarge.lastElementChild.textContent = value ? tr('Collapse') : tr('Expand');
     setIcon(enlarge.firstChild, value ? 'shrink' : 'expand');
     enlarge.setAttribute('aria-expanded', String(value));
-    enlarge.title = value ? 'Collapse graph · Esc' : 'Expand graph and list new notes';
+    enlarge.title = value ? tr('Collapse graph · Esc') : tr('Expand graph and list new notes');
     enlarge.setAttribute('aria-label', enlarge.title);
     cachedDay = null;
     cachedCount = -1;
@@ -278,18 +289,20 @@ function mapGraph(view, panel, tools, ui) {
   function sync() {
     view.setPaused(view.paused);
     setIcon(run.firstChild, view.paused ? 'play' : 'pause');
-    run.title = view.paused ? 'Play timeline' : 'Pause timeline';
+    run.title = view.paused ? tr('Play timeline') : tr('Pause timeline');
     run.setAttribute('aria-label', run.title);
     const stats = view.data.blocks;
     const hint = view.clustered
-      ? 'Switch to free layout. Click a cluster label to see its notes. '
-      : 'Cluster notes. ';
+      ? tr('Switch to free layout. Click a cluster label to see its notes. ')
+      : tr('Cluster notes. ');
     blocks.title =
       hint +
-      'Layout uses links, folders and optional community or vector data. Colors follow graph settings or folders. ' +
-      (stats ? 'Vectors · ' + fmt(stats.vectors) + ' notes. ' : '') +
-      'Clusters are estimates for this view.';
-    blocks.setAttribute('aria-label', 'Clusters');
+      tr(
+        'Layout uses links, folders and optional community or vector data. Colors follow graph settings or folders. '
+      ) +
+      (stats ? tr('Vectors · ') + fmt(stats.vectors) + tr(' notes. ') : '') +
+      tr('Clusters are estimates for this view.');
+    blocks.setAttribute('aria-label', tr('Clusters'));
     for (const [b, val] of [
       [blocks, view.clustered],
       [overview, state.overview],
@@ -414,27 +427,28 @@ function mapGraph(view, panel, tools, ui) {
     if (day !== cachedDay) {
       feed.replaceChildren();
       feed.scrollTop = 0;
-      heading.textContent = day ? day.day : 'No dates';
+      heading.textContent = day ? tr(day.day) : tr('No dates');
       cachedDay = day;
       cachedCount = day ? day.first : 0;
     }
     if (!day) {
-      delta.textContent = 'No entries to play';
+      delta.textContent = tr('No entries to play');
       stat.textContent = '';
       return;
     }
     if (m.count === cachedCount) return;
     delta.textContent =
       (day.day === 'Undated'
-        ? 'Undated · '
+        ? tr('Undated · ')
         : c.annual
-          ? 'Published · '
+          ? tr('Published · ')
           : state.mode === 'activity'
-            ? 'Modified · '
-            : 'Added · ') +
+            ? tr('Modified · ')
+            : tr('Added · ')) +
       fmt(m.count - day.first) +
-      ' notes';
-    stat.textContent = 'Visible · ' + fmt(m.count) + ' notes · ' + fmt(m.links) + ' links';
+      tr(' notes');
+    stat.textContent =
+      tr('Visible · ') + fmt(m.count) + tr(' notes · ') + fmt(m.links) + tr(' links');
     const batch = doc.createDocumentFragment();
     for (let i = m.count - 1; i >= cachedCount; i--) {
       const item = c.nodes[i],
@@ -451,7 +465,13 @@ function mapGraph(view, panel, tools, ui) {
       const tag = span(
         b,
         'fo-stamp',
-        [item.time, c.annual ? '' : item.source, item.via || n.domain].filter(Boolean).join(' · ')
+        [
+          item.time,
+          c.annual ? '' : tr(item.source),
+          tr(item.via) || (n.domain === 'Vault root' ? tr(n.domain) : n.domain),
+        ]
+          .filter(Boolean)
+          .join(' · ')
       );
       tag.dataset.source = item.source;
       span(b, 'fo-caption', n.caption);
@@ -464,25 +484,25 @@ function mapGraph(view, panel, tools, ui) {
     if (t !== shownTip || !t) {
       shownTip = t;
       tip.textContent = t
-        ? [t.day, t.time, c.annual ? 'Published' : t.source, t.via, t.n.caption]
+        ? [tr(t.day), t.time, c.annual ? tr('Published') : tr(t.source), tr(t.via), t.n.caption]
             .filter(Boolean)
             .join('  ·  ')
         : highlight
-          ? 'Matched · ' + highlight.size + ' notes · Select a match to open it'
-          : 'No date available';
+          ? tr('Matched · ') + highlight.size + tr(' notes · Select a match to open it')
+          : tr('No date available');
       tip.title = t
         ? tip.textContent +
           '\n' +
           t.n.f.path +
           (view.clustered && t.n.block
-            ? '\nCluster · ' +
+            ? tr('\nCluster · ') +
               t.n.block.label +
               ' · ' +
               ({
-                snapshot: 'Community snapshot',
-                corroborated: 'Community and links or vectors',
-                linked: 'Link group',
-                folder: 'Folder',
+                snapshot: tr('Community snapshot'),
+                corroborated: tr('Community and links or vectors'),
+                linked: tr('Link group'),
+                folder: tr('Folder'),
               }[t.n.blockVia] || '')
             : '')
         : '';
@@ -493,7 +513,8 @@ function mapGraph(view, panel, tools, ui) {
     const b = m.day;
     const pos = b ? b.index : 0;
     if (range.value !== String(pos)) range.value = pos;
-    const label = highlight && state.overview ? (topic ? 'Results' : 'Full graph') : b?.day || '—';
+    const label =
+      highlight && state.overview ? (topic ? tr('Results') : tr('Full graph')) : tr(b?.day) || '—';
     if (date.textContent !== label) {
       date.textContent = label;
       range.setAttribute('aria-valuetext', label);
@@ -508,15 +529,15 @@ function mapGraph(view, panel, tools, ui) {
     if (count.textContent !== readout) {
       count.textContent = readout;
       count.title =
-        'Visible / total · Links · ' +
+        tr('Visible / total · Links · ') +
         fmt(m.links) +
-        ' · Undated · ' +
+        tr(' · Undated · ') +
         fmt(c.undated.length) +
-        ' notes';
+        tr(' notes');
       badge.textContent = b
-        ? (b.day === 'Undated' ? 'Pending · ' : c.annual ? 'New · ' : 'Added · ') +
+        ? (b.day === 'Undated' ? tr('Pending · ') : c.annual ? tr('New · ') : tr('Added · ')) +
           fmt(m.count - b.first)
-        : 'No entries';
+        : tr('No entries');
     }
     list();
   }
@@ -600,8 +621,8 @@ function mapGraph(view, panel, tools, ui) {
     ms = state.overview ? c.duration : restorePosition && state.day ? restore(c, state) : 0;
     empty.hidden = !!c.nodes.length;
     empty.textContent = c.annual
-      ? 'No publication years found. Switch to file creation.'
-      : 'No creation dates available. Switch to all notes.';
+      ? tr('No publication years found. Switch to file creation.')
+      : tr('No creation dates available. Switch to all notes.');
     for (const control of [run, restart, badge, range, speed, overview])
       control.disabled = !c.nodes.length;
     range.max = Math.max(0, c.days.length - 1);
@@ -619,49 +640,52 @@ function mapGraph(view, panel, tools, ui) {
     date.textContent = '';
     count.textContent = '';
     date.title = a
-      ? a.day +
-        ' to ' +
-        z.day +
-        '. Empty dates skipped. Bar heights use the square root of new notes.'
+      ? tr(a.day) +
+        tr(' to ') +
+        tr(z.day) +
+        tr('. Empty dates skipped. Bar heights use the square root of new notes.')
       : '';
-    const breakdown = [...c.sources].map(([s, n]) => s + ' · ' + fmt(n)).join('  /  ');
+    const breakdown = [...c.sources].map(([s, n]) => tr(s) + ' · ' + fmt(n)).join('  /  ');
     facts.textContent =
       (c.annual
-        ? 'Papers appear by publication year. A link appears when both papers are visible.'
-        : 'Dates use UTC+8. File creation can reflect a copy. Links come from the current vault.') +
-      (c.undated.length ? ' Undated · ' + fmt(c.undated.length) : '');
+        ? tr('Papers appear by publication year. A link appears when both papers are visible.')
+        : tr(
+            'Dates use UTC+8. File creation can reflect a copy. Links come from the current vault.'
+          )) + (c.undated.length ? tr(' Undated · ') + fmt(c.undated.length) : '');
     facts.title = breakdown;
     if (c.history) {
       facts.replaceChildren();
       const legend = div(facts, 'fo-grade-grid');
       for (const label of ['Recorded', 'Historical evidence', 'Estimated', 'Undated']) {
-        const chip = span(legend, '', label + ' ' + fmt(c.sources.get(label) || 0));
+        const chip = span(legend, '', tr(label) + ' ' + fmt(c.sources.get(label) || 0));
         chip.dataset.source = label;
       }
       div(
         facts,
         '',
         (state.mode === 'verified'
-          ? 'Estimates excluded. Recorded dates may reflect imports. '
-          : 'Estimates are approximate. ') +
-          'Undated notes appear last. Links use the current index.'
+          ? tr('Estimates excluded. Recorded dates may reflect imports. ')
+          : tr('Estimates are approximate. ')) +
+          tr('Undated notes appear last. Links use the current index.')
       );
       if (view.data.indexed < view.data.nodes.length)
         div(
           facts,
           'fo-index-warn',
-          'Vault · ' +
+          tr('Vault · ') +
             fmt(view.data.nodes.length - view.data.indexed) +
-            ' notes use current metadata and file names until dated.'
+            tr(' notes use current metadata and file names until dated.')
         );
     } else if (state.mode === 'activity') {
-      facts.textContent =
-        'Uses the latest modification per note. Bulk edits can change dates. Links use the current index.';
+      facts.textContent = tr(
+        'Uses the latest modification per note. Bulk edits can change dates. Links use the current index.'
+      );
     }
     const zKnown = z?.day === 'Undated' ? c.days.at(-2) : z;
     if (c.history && a)
-      date.title = a.day + ' to ' + (zKnown?.day || 'Undated') + '. Skips empty dates.';
-    mode.title = 'Change timeline source. ' + facts.textContent;
+      date.title =
+        tr(a.day) + tr(' to ') + (zKnown?.day || tr('Undated')) + tr('. Skips empty dates.');
+    mode.title = tr('Change timeline source. ') + facts.textContent;
     sync();
     resize(true);
     paint();
@@ -687,7 +711,7 @@ function mapGraph(view, panel, tools, ui) {
         )
       );
     const d = c.days[i];
-    range.title = d ? d.day + ' · New ' + fmt(d.items.length) + ' notes' : '';
+    range.title = d ? tr(d.day) + tr(' · New ') + fmt(d.items.length) + tr(' notes') : '';
   };
   const pos = (e) => {
     const r = canvas.getBoundingClientRect();
@@ -722,11 +746,11 @@ function mapGraph(view, panel, tools, ui) {
       hover(a ? null : art.pick(c, m.count, at, highlight));
       const title = a
         ? a.label +
-          ' · View ' +
-          (highlight ? 'Matching' : 'Visible') +
-          ' in ' +
+          tr(' · View ') +
+          (highlight ? tr('Matching') : tr('Visible')) +
+          tr(' in ') +
           (highlight && !topic ? a.hits : a.count) +
-          ' notes'
+          tr(' notes')
         : '';
       if (canvas.title !== title) canvas.title = title;
       canvas.style.cursor = a || hot ? 'pointer' : 'grab';
@@ -739,7 +763,7 @@ function mapGraph(view, panel, tools, ui) {
       if (a) {
         stop();
         const list = visibleBlock(a);
-        if (list.length) view.find(list, a.label + ' · ' + list.length + ' notes');
+        if (list.length) view.find(list, a.label + ' · ' + list.length + tr(' notes'));
       } else {
         const item = art.pick(c, m.count, at, highlight);
         if (item) view.select(item.n);

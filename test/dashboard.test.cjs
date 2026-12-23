@@ -4,7 +4,6 @@ const test = require('node:test'),
   assert = require('node:assert/strict');
 const { stamp, fileStem, makeCanvas, snapshot, layout, promptFor } = require('../src/core');
 const { clipping } = require('../src/clip');
-let mockLanguage = 'en';
 const files = ['A', 'B', 'C', 'D'].map((basename) => ({
   basename,
   path: 'notes/' + basename + '.md',
@@ -105,7 +104,7 @@ function loadDashboardPlugin() {
     Module._load = function (request, ...args) {
       if (request === 'obsidian')
         return {
-          getLanguage: () => mockLanguage,
+          getLanguage: () => 'zh-CN', // The plugin must default to English even on a Chinese host.
           Plugin: class {
             addSettingTab() {}
           },
@@ -172,8 +171,7 @@ test('File creation with a simulated vault does not overwrite or create folders'
 });
 test('Localized search and ribbon reuse the existing dashboard and command IDs', async () => {
   const Plugin = loadDashboardPlugin();
-  for (const lang of ['en', 'zh', 'zh-CN', 'zh-TW', 'fr']) {
-    mockLanguage = lang;
+  for (const language of [undefined, 'en', 'zh-CN', 'fr']) {
     const p = new Plugin(),
       commands = {};
     let ribbon,
@@ -190,7 +188,7 @@ test('Localized search and ribbon reuse the existing dashboard and command IDs',
       commands[c.id] = c;
     };
     p.register = p.registerObsidianProtocolHandler = () => {};
-    p.loadData = async () => ({ research: { pins: [{ q: 'example' }] } });
+    p.loadData = async () => ({ language, research: { pins: [{ q: 'example' }] } });
     p.app = { workspace: { onLayoutReady() {} } };
     p.showDesk = async () => ({ view });
     await p.onload();
@@ -199,7 +197,11 @@ test('Localized search and ribbon reuse the existing dashboard and command IDs',
         count++;
       },
     };
-    assert.equal(view.getDisplayText(), require('../manifest.json').name);
+    const chinese = language === 'zh-CN';
+    assert.equal(
+      view.getDisplayText(),
+      chinese ? '图谱搜索与时间轴' : require('../manifest.json').name
+    );
     assert.deepEqual(Object.keys(commands), [
       'search-vault',
       'open',
@@ -207,7 +209,6 @@ test('Localized search and ribbon reuse the existing dashboard and command IDs',
       'toggle-startup',
     ]);
     assert.equal(ribbon.icon, view.getIcon());
-    const chinese = lang.startsWith('zh');
     assert.equal(ribbon.title, chinese ? '图谱搜索与时间轴' : view.getDisplayText());
     assert.equal(
       commands['search-vault'].name,
@@ -219,7 +220,6 @@ test('Localized search and ribbon reuse the existing dashboard and command IDs',
     assert.equal(count, 2);
     assert.deepEqual(p.research.pins, [{ q: 'example' }]);
   }
-  mockLanguage = 'en';
 });
 test('Vault startup waits for layout, opens once, reuses restored tabs and honors the switch', async () => {
   const Plugin = loadDashboardPlugin();
@@ -581,4 +581,123 @@ test('Read-only sidecar rejects traversal, stale content and phantom notes, chec
   assert.equal(accessed.length, 4);
   assert.ok(files.find((f) => f.path === 'new.md').pending);
   if (!before) delete globalThis.crypto;
+});
+
+test('Language selector updates live views, settings, commands and ribbon without changing saved searches', async () => {
+  const Plugin = loadDashboardPlugin();
+  const p = new Plugin();
+  const commands = new Map();
+  let tab,
+    view,
+    ribbon,
+    saved,
+    fail = false,
+    updates = 0,
+    renders = 0;
+  const research = {
+    pins: [{ q: 'Search', domain: 'Notes', kind: 'Paper', mode: 'mix' }],
+    bag: [{ text: 'Open', tag: 'Evidence' }],
+  };
+  p.loadData = async () => ({ research: structuredClone(research) });
+  p.saveData = async (data) => {
+    if (fail) throw new Error('disk full');
+    saved = structuredClone(data);
+  };
+  p.addCommand = (c) => {
+    assert(!commands.has(c.id));
+    commands.set(c.id, c.name);
+  };
+  p.removeCommand = (id) => assert(commands.delete(id));
+  p.register = p.registerObsidianProtocolHandler = () => {};
+  p.registerView = (_, create) => {
+    view = create();
+  };
+  p.addRibbonIcon = (_, label) => {
+    ribbon = label;
+    return {
+      setAttribute(k, v) {
+        if (k === 'aria-label') ribbon = v;
+      },
+    };
+  };
+  p.addSettingTab = (t) => {
+    tab = t;
+    t.display = () => renders++;
+    t.update = () => updates++;
+  };
+  p.app = {
+    workspace: {
+      onLayoutReady() {},
+      getLeavesOfType() {
+        return [{ view }];
+      },
+    },
+  };
+  await p.onload();
+  view.alive = true;
+  const screens = [];
+  view.refreshLanguage = () => {
+    screens.push(p.tr('Replay results'));
+  };
+  function menu() {
+    const control = {
+      options: {},
+      addOption(k, v) {
+        this.options[k] = v;
+        return this;
+      },
+      setValue(v) {
+        this.value = v;
+        return this;
+      },
+      setDisabled(v) {
+        this.disabled = v;
+        return this;
+      },
+      onChange(fn) {
+        this.change = fn;
+        return this;
+      },
+    };
+    tab.getSettingDefinitions()[0].render({
+      addDropdown(fn) {
+        fn(control);
+      },
+    });
+    return control;
+  }
+  const initial = menu();
+  assert.equal(initial.value, 'en');
+  assert.deepEqual(initial.options, { en: 'English', 'zh-CN': '简体中文' });
+  await initial.change('zh-CN');
+  assert.equal(menu().value, 'zh-CN');
+  assert.equal(commands.get('open'), '打开知识库仪表盘');
+  assert.equal(ribbon, '图谱搜索与时间轴');
+  assert.equal(saved.language, 'zh-CN');
+  assert.deepEqual(saved.research.pins, research.pins);
+  assert.deepEqual(saved.research.bag, research.bag);
+  assert(
+    tab
+      .getSettingDefinitions()
+      .every((r) => /[\u4e00-\u9fff]/.test(r.name) && /[\u4e00-\u9fff]/.test(r.desc))
+  );
+  assert.equal(p.tr('No backlinks'), '没有反向链接');
+  assert.equal(p.tr('Open note'), '打开笔记');
+  assert.equal(p.tr('Note history'), '笔记历史');
+  assert.match(promptFor('Markdown', example().nodes[0], p.tr), /不要写入文件/);
+  fail = true;
+  const previous = menu();
+  await previous.change('en');
+  assert.equal(previous.value, 'zh-CN');
+  assert.equal(previous.disabled, false);
+  assert.equal(p.options.language, 'zh-CN');
+  fail = false;
+  await menu().change('en');
+  assert.equal(saved.language, 'en');
+  assert.equal(tab.getSettingDefinitions()[0].name, 'Language');
+  assert.equal(commands.get('open'), 'Open dashboard');
+  assert.equal(ribbon, require('../manifest.json').name);
+  assert.deepEqual(screens, ['回放结果', 'Replay results']);
+  assert.equal(renders, 2);
+  assert.equal(updates, 2);
 });

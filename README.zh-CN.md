@@ -9,10 +9,11 @@
 ## 安装
 
 1. 在「设置 → 第三方插件 → 浏览」中搜索 **Graph Search and Timeline**，认准作者 **amos420**，安装并启用。
-2. 点击左侧的轨道图标，或打开命令面板搜索「图谱搜索」。英文界面运行 `Graph Search and Timeline: Search notes on the graph`。
-3. 输入项目名，或用英文双引号搜索原话。点击「回放结果」按时间查看命中的笔记。双击节点即可打开原文。
+2. **默认使用英文**，与 Obsidian 的界面语言无关。打开「设置 → Graph Search and Timeline → Language」，选择「简体中文」。切回时在「界面语言」中选择 English。每个库分别记住选择。
+3. 点击左侧的轨道图标，或打开命令面板搜索「图谱搜索」。英文界面运行 `Graph Search and Timeline: Search notes on the graph`。
+4. 输入项目名，或用英文双引号搜索原话。点击「回放结果」按时间查看命中的笔记。双击节点即可打开原文。
 
-原名 **Note Graph Replay（笔记图谱回放）**。已安装的用户直接更新即可，设置、快捷键和插件目录不变。演示和截图沿用旧版。中文环境下，命令和主要搜索操作显示中文，部分面板仍为英文。
+原名 **Note Graph Replay（笔记图谱回放）**。已安装的用户直接更新即可，设置、快捷键和插件目录不变。演示和截图沿用旧版。从 0.2.0 升级时也会默认使用英文。
 
 ![搜索 Transformer 后，Obsidian 图谱高亮显示标题或别名匹配的 72 篇论文，旁边可查看选中笔记的链接和原文](docs/preview.png)
 
@@ -107,7 +108,7 @@
 反馈问题时，请附上 Obsidian 和插件版本以及复现步骤。公开提交前请用示例库或虚构笔记复现，避免上传私人内容。
 
 [directory]: https://community.obsidian.md/plugins/note-graph-replay
-[plugin]: https://github.com/amos420/obsidian-note-graph-replay/releases/download/0.2.0/note-graph-replay-0.2.0.zip
+[plugin]: https://github.com/amos420/obsidian-note-graph-replay/releases/download/0.2.1/note-graph-replay-0.2.1.zip
 [demo]: https://github.com/amos420/obsidian-note-graph-replay/releases/download/0.1.1/demo.mp4
 [guide]: https://github.com/amos420/obsidian-note-graph-replay/releases/download/0.1.1/guide.mp4
 [vault]: https://github.com/amos420/obsidian-note-graph-replay/releases/download/0.1.1/ai-papers.zip

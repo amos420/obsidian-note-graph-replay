@@ -1,6 +1,7 @@
 'use strict';
+const { translator } = require('./i18n');
 const { PluginSettingTab, Setting, Notice } = require('obsidian');
-function relativePath(s, extension = '') {
+function relativePath(s, extension = '', tr = (label) => label) {
   if (typeof s !== 'string') return '';
   const path = s.trim().replace(/\\/g, '/').replace(/\/+$/, '');
   if (!path) return '';
@@ -9,8 +10,9 @@ function relativePath(s, extension = '') {
     !path.toLowerCase().endsWith(extension)
   )
     throw new Error(
-      'Enter a path inside this vault without hidden folders, drive letters or parent segments' +
-        (extension ? '. Expected file type · ' + extension : '')
+      tr(
+        'Enter a path inside this vault without hidden folders, drive letters or parent segments'
+      ) + (extension ? tr('. Expected file type · ') + extension : '')
     );
   return path;
 }
@@ -48,6 +50,7 @@ function options(raw) {
     } catch {
       opt[k] = '';
     }
+  opt.language = opt.language === 'zh-CN' ? 'zh-CN' : 'en';
   opt.checkSkills = opt.checkSkills === true;
   opt.autoOpen = opt.autoOpen === true;
   opt.vectors = opt.vectors === true;
@@ -70,7 +73,31 @@ class Preferences extends PluginSettingTab {
   }
   rows() {
     const p = this.plugin;
-    const rows = [];
+    const tr = translator(p.options.language);
+    const rows = [
+      {
+        name: tr('Language'),
+        desc: tr('Choose the language for this plugin. English is the default.'),
+        render: (setting) =>
+          setting.addDropdown((menu) =>
+            menu
+              .addOption('en', 'English')
+              .addOption('zh-CN', '简体中文')
+              .setValue(p.options.language)
+              .onChange(async (language) => {
+                menu.setDisabled(true);
+                try {
+                  if (await p.changeLanguage(language)) {
+                    this.update?.();
+                    this.display();
+                  } else menu.setValue(p.options.language);
+                } finally {
+                  menu.setDisabled(false);
+                }
+              })
+          ),
+      },
+    ];
     const reload = async () => {
       await p.persist();
       for (const leaf of this.app.workspace.getLeavesOfType('note-graph-replay-view'))
@@ -79,19 +106,23 @@ class Preferences extends PluginSettingTab {
     for (const [k, name, desc] of [
       [
         'checkSkills',
-        'Check local skills',
-        'Check for four skill files under .agents/skills in this vault. Task previews are copied only when you click Copy task.',
+        tr('Check local skills'),
+        tr(
+          'Check for four skill files under .agents/skills in this vault. Task previews are copied only when you click Copy task.'
+        ),
       ],
-      ['autoOpen', 'Open on startup', 'Show the dashboard when this vault opens.'],
+      ['autoOpen', tr('Open on startup'), tr('Show the dashboard when this vault opens.')],
       [
         'vectors',
-        'Allow Vault Curate',
-        'Requires the local WASM backend. When off, the dashboard does not read vectors or forward queries. Check third-party settings separately.',
+        tr('Allow Vault Curate'),
+        tr(
+          'Requires the local WASM backend. When off, the dashboard does not read vectors or forward queries. Check third-party settings separately.'
+        ),
       ],
       [
         'persistActivity',
-        'Remember searches and reading position',
-        'Turning this off clears recent activity. Saved searches and excerpts are kept.',
+        tr('Remember searches and reading position'),
+        tr('Turning this off clears recent activity. Saved searches and excerpts are kept.'),
       ],
     ]) {
       rows.push({
@@ -111,7 +142,9 @@ class Preferences extends PluginSettingTab {
         },
       });
     }
-    for (const [k, name, desc, ext] of paths) {
+    for (const [k, label, description, ext] of paths) {
+      const name = tr(label),
+        desc = tr(description);
       rows.push({
         name,
         desc,
@@ -124,19 +157,19 @@ class Preferences extends PluginSettingTab {
               })
             )
             .addButton((b) =>
-              b.setButtonText('Apply').onClick(async () => {
+              b.setButtonText(tr('Apply')).onClick(async () => {
                 try {
-                  const value = relativePath(raw, ext);
+                  const value = relativePath(raw, ext, tr);
                   if (
                     value &&
                     !(ext
                       ? await this.app.vault.adapter.exists(value)
                       : this.app.vault.getFolderByPath(value))
                   )
-                    throw Error('Location missing from vault');
+                    throw Error(tr('Location missing from vault'));
                   p.options[k] = value;
                   await reload();
-                  new Notice('Applied · ' + name);
+                  new Notice(tr('Applied · ') + name);
                 } catch (e) {
                   new Notice(e.message);
                 }

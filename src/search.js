@@ -22,6 +22,7 @@ const types = {
   'daily-log': 'Daily log',
 };
 function describe(view, n) {
+  const tr = view.owner?.tr || ((label) => label);
   const c = n.f.pending ? null : view.app.metadataCache.getFileCache(n.f),
     f = c?.frontmatter || {};
   const t = typeof f.type === 'string' ? f.type : '',
@@ -36,14 +37,14 @@ function describe(view, n) {
   const known = history.day !== 'Undated';
   const dateLabel =
     [
-      known && [history.day, history.source].filter(Boolean).join(' · '),
-      year && 'Published ' + year,
+      known && [history.day, tr(history.source)].filter(Boolean).join(' · '),
+      year && tr('Published ') + year,
     ]
       .filter(Boolean)
-      .join(' · ') || 'Undated';
+      .join(' · ') || tr('Undated');
   return {
     dateLabel,
-    shortDate: known ? history.day : year ? 'Pub. ' + year : 'Undated',
+    shortDate: known ? history.day : year ? tr('Pub. ') + year : tr('Undated'),
     n,
     path: n.f.path,
     domain: n.domain,

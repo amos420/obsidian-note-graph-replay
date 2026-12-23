@@ -97,8 +97,10 @@ test('Activity and external integrations are opt-in. Path escapes are rejected',
     for (const k of ['vectors', 'autoOpen', 'persistActivity', 'checkSkills'])
       assert.equal(opt[k], false);
     const rows = new Preferences({}, { options: opt }).getSettingDefinitions();
-    assert.equal(rows.length, 8);
-    assert.equal(new Set(rows.map((r) => r.name)).size, 8);
+    assert.equal(rows[0].name, 'Language');
+    assert.equal(opt.language, 'en');
+    assert.equal(rows.length, 9);
+    assert.equal(new Set(rows.map((r) => r.name)).size, 9);
     assert.ok(rows.every((r) => r.name && r.desc && typeof r.render === 'function'));
     assert.equal(opt.communityFile, '');
     for (const bad of ['../sample', 'a/../../b', '/absolute', 'C:\\outside', 'a/.private', 'x//y'])

@@ -20,5 +20,5 @@ Extract the ZIP in `dist/` into the test vault's `.obsidian/plugins/` and enable
 
 - Keep the change focused. Add a test for any behavior you change. Run `npm run format` before the checks above.
 - Test search, date selection, replay and source navigation in Obsidian Desktop. Include the steps you tried.
-- Keep English as the default. Test localized commands with the corresponding Obsidian language. Update [the Chinese guide](README.zh-CN.md) if user instructions change.
+- Keep English as the default. Test both plugin languages independently of the Obsidian language. Keep stored keys and user content unchanged. Update [the Chinese guide](README.zh-CN.md) if user instructions change.
 - Keep build outputs, recording profiles, raw vaults, local indexes, credentials and user settings out of Git.

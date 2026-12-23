@@ -1,7 +1,7 @@
 {
   "id": "note-graph-replay",
   "name": "Graph Search and Timeline",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "minAppVersion": "1.8.0",
   "description": "Use full-text search to highlight notes on a knowledge graph. Replay just the matches on a timeline and follow backlinks to the original passages.",
   "author": "amos420",
